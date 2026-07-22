@@ -24,6 +24,7 @@ Vocabulary and concept map for the Chatbox (Community Edition) codebase. When th
 - `web search` / `web browsing`: provider-agnostic search tools in `src/renderer/packages/web-search/`. DuckDuckGo is the built-in default; optional BYOK providers remain available. Page content is extracted locally through the platform `parseUrl` method.
 - `file handling mode`: `extension.fileHandlingMode` controls chat attachments. `parse` uses the bundled local parser before model submission; `direct` stores and sends the original file as a model file content part.
 - `document parser`: local parsing is the default on desktop. MinerU remains an optional user-configured parser for knowledge bases; there is no first-party cloud parser.
+- `interface system`: the renderer uses a restrained editorial hierarchy with ink-first actions, white or deep-navy work surfaces, a blue interaction accent, hairline borders, moderate radii, sparse shadows, 40–44 px controls, 16 px primary UI text, and regular-to-medium display weights. Shared tokens live in `src/renderer/static/globals.css`; application-level treatments live in `src/renderer/static/index.css`.
 - `artifact`: rendered code/document preview panel, `Artifact.tsx` + `ArtifactPreview.tsx` modal.
 - `settings store`: `settingsStore.ts` + `settingActions.ts` — global app settings (providers, display, shortcuts). Per-session overrides are `SessionSettings` on the session itself.
 - `migration`: store schema upgrades on app update. `src/renderer/stores/migration.ts` (renderer stores), `src/main/legacy-database-migration.ts` (must run before `app` init in main — import order matters, see top of `src/main/main.ts`).
@@ -49,6 +50,7 @@ Vocabulary and concept map for the Chatbox (Community Edition) codebase. When th
 - `snapshot.generated.ts` is generated, not hand-edited.
 - Message content is always `contentParts`; use shared helpers (`getMessageText`, `sequenceMessages`) instead of ad-hoc field access.
 - Adding a settings key requires a migration entry in `stores/migration.ts`.
+- Core shell changes must preserve desktop/mobile viewport containment, RTL sidebar placement, visible focus states, and equivalent hierarchy in light and dark modes.
 - Dependency upgrades must preserve all desktop, web, and mobile feature paths; compatibility migrations and replacement packages are preferred over silently dropping behavior.
 - Provider definitions are declarative data; adding a provider = new file in `src/shared/providers/definitions/` + registry wiring, not scattered conditionals.
 - No renderer or main-process feature may call Chatbox-hosted APIs, proxies, remote configuration, analytics, or crash-reporting endpoints.

@@ -22,10 +22,13 @@ export const Page: FC<PageProps> = ({ children, title, left, right }) => {
   return (
     <div className="flex flex-col h-full">
       <Flex
-        h={48}
+        h={64}
         align="center"
         px="md"
-        className={clsx('title-bar', isSmallScreen ? 'bg-chatbox-background-primary' : '')}
+        className={clsx(
+          'editorial-page-header flex-none title-bar',
+          isSmallScreen ? 'bg-chatbox-background-primary' : ''
+        )}
       >
         {left ||
           ((!showSidebar || isSmallScreen) && (
@@ -45,7 +48,7 @@ export const Page: FC<PageProps> = ({ children, title, left, right }) => {
 
         <Flex align="center" gap={'xxs'} flex={1} {...(isSmallScreen ? { justify: 'center', px: 'sm' } : {})}>
           {typeof title === 'string' ? (
-            <Title order={4} fz={!isSmallScreen ? 18 : undefined} lineClamp={1}>
+            <Title order={4} fz={!isSmallScreen ? 20 : undefined} fw={500} lineClamp={1}>
               {title}
             </Title>
           ) : (
@@ -57,7 +60,7 @@ export const Page: FC<PageProps> = ({ children, title, left, right }) => {
         {isSmallScreen && !right && <Box w={28} />}
       </Flex>
 
-      <div className="flex-1 overflow-auto">{children}</div>
+      <div className="min-h-0 flex-1 overflow-auto">{children}</div>
     </div>
   )
 }

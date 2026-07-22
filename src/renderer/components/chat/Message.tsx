@@ -370,7 +370,9 @@ const _Message: FC<Props> = (props) => {
     <>
       {!isBubbleLayout && statusElements}
       <div
+        data-message-role={msg.role}
         className={cn(
+          'editorial-message-surface',
           isBubbleLayout ? 'inline-block max-w-full' : msg.role === 'assistant' ? 'w-full' : 'inline-block',
           isBubbleLayout
             ? cn(

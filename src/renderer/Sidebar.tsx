@@ -132,9 +132,11 @@ export default function Sidebar() {
       }}
       sx={{
         '& .MuiDrawer-paper': {
-          backgroundColor: isSmallScreen ? undefined : 'transparent',
+          backgroundColor: 'var(--chatbox-background-secondary)',
           backgroundImage: 'none',
           boxSizing: 'border-box',
+          borderRight: language === 'ar' ? 0 : '1px solid var(--chatbox-border-primary)',
+          borderLeft: language === 'ar' ? '1px solid var(--chatbox-border-primary)' : 0,
           width: isSmallScreen ? '75vw' : sidebarWidth,
           maxWidth: '75vw',
         },
@@ -150,14 +152,14 @@ export default function Sidebar() {
         gap={0}
         pt="var(--mobile-safe-area-inset-top, 0px)"
         pb="var(--mobile-safe-area-inset-bottom, 0px)"
-        className="relative"
+        className="editorial-sidebar relative"
       >
         {needRoomForMacWindowControls && <Box className="title-bar flex-[0_0_44px]" />}
-        <Flex align="center" justify="space-between" px="md" py="sm">
+        <Flex align="center" justify="space-between" px="md" py="md">
           <Flex align="center" gap="sm">
             <Flex align="center" gap="sm" onClick={() => navigate({ to: '/about' })} style={{ cursor: 'pointer' }}>
               <Image src={icon} w={20} h={20} />
-              <Text span c="chatbox-secondary" size="xl" lh={1.2} fw="700">
+              <Text span c="chatbox-primary" size="xl" lh={1.2} fw="500">
                 Chatbox
               </Text>
               {/\d/.test(versionHook.version) && (
@@ -227,12 +229,19 @@ export default function Sidebar() {
               </Button>
             ) : (
               <>
-                <Button variant="light" fullWidth data-testid="new-chat-button" onClick={handleCreateNewSession}>
+                <Button
+                  className="editorial-primary-action"
+                  variant="filled"
+                  fullWidth
+                  data-testid="new-chat-button"
+                  onClick={handleCreateNewSession}
+                >
                   <ScalableIcon icon={IconCirclePlus} className="mr-2" />
                   {t('New Chat')}
                 </Button>
                 <Button
-                  variant="light"
+                  className="editorial-secondary-action"
+                  variant="default"
                   fullWidth
                   data-testid="new-image-button"
                   onClick={handleCreateNewPictureSession}

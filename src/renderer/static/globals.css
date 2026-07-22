@@ -6,11 +6,11 @@
   /* radius */
   --chatbox-radius-none: 0rem;
   --chatbox-radius-xs: 0.125rem;
-  --chatbox-radius-sm: 0.25rem;
-  --chatbox-radius-md: 0.5rem;
-  --chatbox-radius-lg: 1rem;
-  --chatbox-radius-xl: 1.5rem;
-  --chatbox-radius-xxl: 2rem;
+  --chatbox-radius-sm: 0.375rem;
+  --chatbox-radius-md: 0.625rem;
+  --chatbox-radius-lg: 0.75rem;
+  --chatbox-radius-xl: 1rem;
+  --chatbox-radius-xxl: 1.5rem;
 
   /* spacing */
   --chatbox-spacing-none: 0rem;
@@ -26,41 +26,52 @@
 
 :root {
   /* colors */
-  --chatbox-tint-primary: #212529;
-  --chatbox-tint-secondary: #495057;
-  --chatbox-tint-tertiary: #868e96;
+  --chatbox-tint-primary: #181d26;
+  --chatbox-tint-secondary: #333840;
+  --chatbox-tint-tertiary: #68707c;
 
   --chatbox-tint-white: #ffffff;
   --chatbox-tint-black: #000000;
-  --chatbox-tint-gray: #868e96;
+  --chatbox-tint-gray: #68707c;
 
-  --chatbox-tint-disabled: #adb5bd;
-  --chatbox-tint-brand: #228be6;
-  --chatbox-tint-placeholder: #adb5bd;
-  --chatbox-tint-error: #fa5252;
-  --chatbox-tint-error-disabled: #ff8787;
-  --chatbox-tint-warning: #fab005;
-  --chatbox-tint-success: #12b886;
+  --chatbox-tint-disabled: #9297a0;
+  --chatbox-tint-brand: #1b61c9;
+  --chatbox-tint-placeholder: #9297a0;
+  --chatbox-tint-error: #b42318;
+  --chatbox-tint-error-disabled: #d9776f;
+  --chatbox-tint-warning: #8a5a00;
+  --chatbox-tint-success: #006400;
 
-  --chatbox-border-primary: #dee2e6;
-  --chatbox-border-secondary: #ced4da;
-  --chatbox-border-warning: #fab005;
-  --chatbox-border-error: #fa5252;
-  --chatbox-border-success: #12b886;
-  --chatbox-border-brand: #228be6;
+  --chatbox-border-primary: #e0e2e6;
+  --chatbox-border-secondary: #c5c9d0;
+  --chatbox-border-warning: #d9a441;
+  --chatbox-border-error: #d9776f;
+  --chatbox-border-success: #39bf45;
+  --chatbox-border-brand: #458fff;
 
   --chatbox-background-primary: #ffffff;
-  --chatbox-background-primary-hover: #f8f9fa;
-  --chatbox-background-secondary: #f1f3f5;
-  --chatbox-background-secondary-hover: #e9ecef;
-  --chatbox-background-tertiary: #dee2e6;
-  --chatbox-background-tertiary-hover: #ced4da;
-  --chatbox-background-disabled: #e9ecef;
+  --chatbox-background-primary-hover: #f8fafc;
+  --chatbox-background-secondary: #f8fafc;
+  --chatbox-background-secondary-hover: #f1f4f8;
+  --chatbox-background-tertiary: #e9edf3;
+  --chatbox-background-tertiary-hover: #e0e5ec;
+  --chatbox-background-disabled: #eef1f5;
 
-  --chatbox-background-brand-primary: #228be6;
-  --chatbox-background-brand-primary-hover: #1c7ed6;
-  --chatbox-background-brand-secondary: rgb(34, 139, 230, 0.08);
-  --chatbox-background-brand-secondary-hover: rgb(34, 139, 230, 0.16);
+  --chatbox-background-body: #f4f6f8;
+  --chatbox-surface-ink: #181d26;
+  --chatbox-surface-coral: #aa2d00;
+  --chatbox-surface-forest: #0a2e0e;
+  --chatbox-surface-cream: #f5e9d4;
+  --chatbox-surface-peach: #fcab79;
+  --chatbox-surface-mint: #a8d8c4;
+  --chatbox-surface-yellow: #f4d35e;
+  --chatbox-shadow-soft: 0 8px 28px rgba(15, 48, 106, 0.08);
+  --chatbox-shadow-control: 0 1px 3px rgba(45, 127, 249, 0.18), 0 0 0 0.5px rgba(24, 29, 38, 0.08);
+
+  --chatbox-background-brand-primary: #1b61c9;
+  --chatbox-background-brand-primary-hover: #1a3866;
+  --chatbox-background-brand-secondary: rgb(27, 97, 201, 0.09);
+  --chatbox-background-brand-secondary-hover: rgb(27, 97, 201, 0.15);
 
   --chatbox-background-gray-primary: #868e96;
   --chatbox-background-gray-primary-hover: #495057;
@@ -82,47 +93,58 @@
   --chatbox-background-warning-secondary: rgb(250, 176, 5, 0.1);
   --chatbox-background-warning-secondary-hover: rgb(250, 176, 5, 0.12);
 
-  --chatbox-background-mask-overlay: rgb(59, 59, 59, 0.64);
-  --chatbox-background-mask-lighten: rgb(255, 255, 255, 0.76);
+  --chatbox-background-mask-overlay: rgb(24, 29, 38, 0.58);
+  --chatbox-background-mask-lighten: rgb(255, 255, 255, 0.82);
 }
 
 :root[data-mantine-color-scheme="dark"] {
   /* colors */
-  --chatbox-tint-primary: #ffffff;
-  --chatbox-tint-secondary: #ced4da;
-  --chatbox-tint-tertiary: #828282;
+  --chatbox-tint-primary: #f7f9fc;
+  --chatbox-tint-secondary: #cbd2dc;
+  --chatbox-tint-tertiary: #929baa;
 
   --chatbox-tint-white: #ffffff;
   --chatbox-tint-black: #000000;
   --chatbox-tint-gray: #868e96;
 
   --chatbox-tint-disabled: #696969;
-  --chatbox-tint-brand: #4dabf7;
+  --chatbox-tint-brand: #75a7f4;
   --chatbox-tint-placeholder: #828282;
   --chatbox-tint-error: #f03e3e;
   --chatbox-tint-error-disabled: rgb(224, 49, 49, 0.5);
   --chatbox-tint-warning: #ffe066;
   --chatbox-tint-success: #63e6be;
 
-  --chatbox-border-primary: #495057;
-  --chatbox-border-secondary: #868e96;
+  --chatbox-border-primary: #353d49;
+  --chatbox-border-secondary: #56606e;
   --chatbox-border-warning: #ffe066;
   --chatbox-border-error: #f03e3e;
   --chatbox-border-success: #63e6be;
-  --chatbox-border-brand: #1971c2;
+  --chatbox-border-brand: #75a7f4;
 
-  --chatbox-background-primary: #242424;
-  --chatbox-background-primary-hover: #1f1f1f;
-  --chatbox-background-secondary: #3b3b3b;
-  --chatbox-background-secondary-hover: #495057;
-  --chatbox-background-tertiary: #424242;
-  --chatbox-background-tertiary-hover: #696969;
-  --chatbox-background-disabled: #2e2e2e;
+  --chatbox-background-primary: #151a22;
+  --chatbox-background-primary-hover: #1a2029;
+  --chatbox-background-secondary: #1d242e;
+  --chatbox-background-secondary-hover: #252d38;
+  --chatbox-background-tertiary: #2c3541;
+  --chatbox-background-tertiary-hover: #353f4c;
+  --chatbox-background-disabled: #252b34;
 
-  --chatbox-background-brand-primary: #1971c2;
-  --chatbox-background-brand-primary-hover: #1864ab;
-  --chatbox-background-brand-secondary: rgb(28, 126, 214, 0.2);
-  --chatbox-background-brand-secondary-hover: rgb(34, 139, 230, 0.24);
+  --chatbox-background-body: #10151c;
+  --chatbox-surface-ink: #0d1218;
+  --chatbox-surface-coral: #7e2d12;
+  --chatbox-surface-forest: #123b1a;
+  --chatbox-surface-cream: #3a3328;
+  --chatbox-surface-peach: #8c5035;
+  --chatbox-surface-mint: #315f52;
+  --chatbox-surface-yellow: #716229;
+  --chatbox-shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.22);
+  --chatbox-shadow-control: 0 1px 3px rgba(117, 167, 244, 0.2), 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+
+  --chatbox-background-brand-primary: #346fcb;
+  --chatbox-background-brand-primary-hover: #285ba9;
+  --chatbox-background-brand-secondary: rgb(117, 167, 244, 0.14);
+  --chatbox-background-brand-secondary-hover: rgb(117, 167, 244, 0.22);
 
   --chatbox-background-gray-primary: #343a40;
   --chatbox-background-gray-primary-hover: #212529;

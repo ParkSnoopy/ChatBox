@@ -213,9 +213,11 @@ function Index() {
     <Page title="">
       <div className="p-0 flex flex-col h-full">
         {messageLayout ? (
-          <Stack align="center" justify="center" gap="sm" flex={1}>
-            <HomepageIcon className="h-8" />
-            <Text fw="600" size={isSmallScreen ? 'sm' : 'md'}>
+          <Stack className="editorial-home-empty" align="center" justify="center" gap="lg" flex={1}>
+            <Box className="editorial-home-mark">
+              <HomepageIcon className="h-8" />
+            </Box>
+            <Text className="editorial-home-prompt" ta="center">
               {t('What can I help you with today?')}
             </Text>
           </Stack>
@@ -271,7 +273,7 @@ function Index() {
           </Stack>
         )}
 
-        <Stack gap="sm">
+        <Stack className="flex-none" gap="sm">
           {session.copilotId ? (
             <Box px="md">
               <Stack gap="sm" className={widthFull ? 'w-full' : 'w-full max-w-4xl mx-auto'}>

@@ -1259,10 +1259,7 @@ const InputBox = forwardRef<InputBoxRef, InputBoxProps>(
         <Stack className={cn(widthFull ? 'w-full' : 'max-w-4xl mx-auto')} gap="xs">
           {currentSessionId && <CompactionStatus sessionId={currentSessionId} />}
           <Stack
-            className={cn(
-              'rounded-md bg-chatbox-background-secondary justify-between px-3 py-2',
-              !isSmallScreen && 'min-h-[92px]'
-            )}
+            className={cn('editorial-composer justify-between px-3 py-2', !isSmallScreen && 'min-h-[92px]')}
             style={{ border: '1px solid var(--chatbox-border-primary)' }}
             gap="xs"
           >

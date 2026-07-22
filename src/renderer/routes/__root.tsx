@@ -8,7 +8,7 @@ import useAppTheme from '@/hooks/useAppTheme'
 import { useSystemLanguageWhenInit } from '@/hooks/useDefaultSystemLanguage'
 import { useI18nEffect } from '@/hooks/useI18nEffect'
 import useNeedRoomForWinControls from '@/hooks/useNeedRoomForWinControls'
-import { useSidebarWidth } from '@/hooks/useScreenChange'
+import { useIsSmallScreen, useSidebarWidth } from '@/hooks/useScreenChange'
 import useShortcut from '@/hooks/useShortcut'
 import useVersion from '@/hooks/useVersion'
 import '@/modals'
@@ -39,7 +39,7 @@ import {
   Tooltip,
   useMantineColorScheme,
 } from '@mantine/core'
-import { Box, Grid } from '@mui/material'
+import { Box } from '@mui/material'
 import CssBaseline from '@mui/material/CssBaseline'
 import { ThemeProvider } from '@mui/material/styles'
 import { useQuery } from '@tanstack/react-query'
@@ -71,8 +71,6 @@ import { blobToDataUrl } from './image-creator/-components/constants'
 function BackgroundImageOverlay() {
   const location = useLocation()
   const globalBackgroundImageKey = useSettingsStore((s) => s.backgroundImageKey)
-  const showSidebar = useUIStore((s) => s.showSidebar)
-  const sidebarWidth = useSidebarWidth()
   const isRootPage = location.pathname === '/'
   const isSessionPage = location.pathname.startsWith('/session/') && location.pathname.length > '/session/'.length
   const sessionId =
@@ -113,21 +111,7 @@ function BackgroundImageOverlay() {
         `,
         }}
       />
-      <div className="hidden sm:block absolute top-0 left-0 w-full h-40 bg-gradient-to-b from-chatbox-background-primary from-0 to-transparent to-100%" />
-      {showSidebar && (
-        <div
-          className="hidden sm:block absolute top-0 left-0 h-full bg-gradient-to-r from-chatbox-background-primary from-[25%] to-transparent to-100%"
-          style={{
-            width: `${sidebarWidth * 2}px`,
-          }}
-        />
-      )}
-
-      <Flex h={48} className="sm:hidden bg-chatbox-background-primary" />
-
-      <Flex className="sm:hidden relative h-36 bg-gradient-to-b from-chatbox-background-primary from-0 to-transparent to-100%" />
-
-      <Flex className="sm:hidden absolute bottom-0 left-0 w-full h-36 bg-gradient-to-t from-chatbox-background-primary from-0 to-transparent to-100%" />
+      <div className="absolute inset-0 bg-chatbox-background-mask-lighten" />
     </div>
   )
 }
@@ -156,6 +140,7 @@ function Root() {
 
   const showSidebar = useUIStore((s) => s.showSidebar)
   const sidebarWidth = useSidebarWidth()
+  const isSmallScreen = useIsSmallScreen()
 
   const _theme = useTheme()
   const { setColorScheme } = useMantineColorScheme()
@@ -224,27 +209,35 @@ function Root() {
   }, [needRoomForMacWindowControls])
 
   return (
-    <Box className="box-border App relative" spellCheck={spellCheck} dir={language === 'ar' ? 'rtl' : 'ltr'}>
+    <Box
+      className="box-border App editorial-app-shell relative"
+      spellCheck={spellCheck}
+      dir={language === 'ar' ? 'rtl' : 'ltr'}
+    >
       <BackgroundImageOverlay />
       {platform.type === 'desktop' && (getOS() === 'Windows' || getOS() === 'Linux') && <ExitFullscreenButton />}
-      <Grid container className="h-full relative z-[1]">
+      <Box className="h-full relative z-[1]">
         <Sidebar />
         <Box
-          className="h-full w-full"
-          sx={{
-            flexGrow: 1,
-            ...(showSidebar
-              ? language === 'ar'
-                ? { paddingRight: { sm: `${sidebarWidth}px` } }
-                : { paddingLeft: { sm: `${sidebarWidth}px` } }
-              : {}),
+          className="editorial-main-workspace box-border h-full"
+          style={{
+            position: 'absolute',
+            top: 0,
+            bottom: 0,
+            left: 0,
+            right: 0,
+            boxSizing: 'border-box',
+            minWidth: 0,
+            overflow: 'hidden',
+            paddingLeft: showSidebar && !isSmallScreen && language !== 'ar' ? sidebarWidth : 0,
+            paddingRight: showSidebar && !isSmallScreen && language === 'ar' ? sidebarWidth : 0,
           }}
         >
           <ErrorBoundary name="main">
             <Outlet />
           </ErrorBoundary>
         </Box>
-      </Grid>
+      </Box>
       {/* 对话设置 */}
       {/* <AppStoreRatingDialog /> */}
       {/* 代码预览 */}
@@ -280,6 +273,8 @@ const creteMantineTheme = (scale = 1) =>
   createTheme({
     /** Put your mantine theme override here */
     scale,
+    fontFamily: 'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    fontFamilyMonospace: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
     primaryColor: 'chatbox-brand',
     colors: {
       'chatbox-brand': colorsTuple(Array.from({ length: 10 }, () => 'var(--chatbox-tint-brand)')),
@@ -293,7 +288,8 @@ const creteMantineTheme = (scale = 1) =>
       'chatbox-tertiary': colorsTuple(Array.from({ length: 10 }, () => 'var(--chatbox-tint-tertiary)')),
     },
     headings: {
-      fontWeight: 'Bold',
+      fontFamily: 'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+      fontWeight: '400',
       sizes: {
         h1: {
           fontSize: 'calc(2.5rem * var(--mantine-scale))', // 40px
@@ -358,7 +354,7 @@ const creteMantineTheme = (scale = 1) =>
     components: {
       Text: Text.extend({
         defaultProps: {
-          size: 'sm',
+          size: 'md',
           c: 'chatbox-primary',
         },
       }),
@@ -375,7 +371,7 @@ const creteMantineTheme = (scale = 1) =>
           root: {
             '--button-height-sm': rem('32px'),
             '--button-height-compact-xs': rem('24px'),
-            fontWeight: '400',
+            fontWeight: '500',
           },
         }),
       }),
@@ -394,7 +390,7 @@ const creteMantineTheme = (scale = 1) =>
       }),
       TextInput: TextInput.extend({
         defaultProps: {
-          size: 'sm',
+          size: 'md',
         },
         styles: () => ({
           label: {
@@ -406,7 +402,7 @@ const creteMantineTheme = (scale = 1) =>
       }),
       Textarea: TextInput.extend({
         defaultProps: {
-          size: 'sm',
+          size: 'md',
         },
         styles: () => ({
           label: {
@@ -418,7 +414,7 @@ const creteMantineTheme = (scale = 1) =>
       }),
       Select: Select.extend({
         defaultProps: {
-          size: 'sm',
+          size: 'md',
           allowDeselect: false,
         },
         styles: () => ({
@@ -431,7 +427,7 @@ const creteMantineTheme = (scale = 1) =>
       }),
       NativeSelect: NativeSelect.extend({
         defaultProps: {
-          size: 'sm',
+          size: 'md',
         },
         styles: () => ({
           label: {

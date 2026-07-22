@@ -98,16 +98,16 @@ function SessionItem(props: Props) {
     <Flex
       align="center"
       className={clsx(
-        'cursor-pointer rounded-sm group/session-item',
+        'editorial-session-item cursor-pointer group/session-item',
         isSmallScreen
           ? ''
           : selected
-            ? 'bg-chatbox-background-brand-secondary'
+            ? 'editorial-session-item-selected bg-chatbox-background-brand-secondary'
             : 'hover:bg-chatbox-background-gray-secondary'
       )}
       mx="xs"
       px="xs"
-      py={10}
+      py={12}
       gap={10}
       onClick={onClick}
     >

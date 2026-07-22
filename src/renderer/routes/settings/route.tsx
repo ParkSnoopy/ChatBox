@@ -141,14 +141,14 @@ export function SettingsRoot() {
   const isSmallScreen = useIsSmallScreen()
 
   return (
-    <Flex flex={1} h="100%" miw={isSmallScreen ? undefined : 800}>
+    <Flex className="editorial-settings-shell" flex={1} h="100%" miw={isSmallScreen ? undefined : 800}>
       {(!isSmallScreen || routerState.location.pathname === '/settings') && (
         <Stack
           p={isSmallScreen ? 0 : 'xs'}
           gap={isSmallScreen ? 0 : 'xs'}
           maw={isSmallScreen ? undefined : 256}
           className={clsx(
-            'border-solid border-0 border-r overflow-auto border-chatbox-border-primary',
+            'editorial-settings-nav border-solid border-0 border-r overflow-auto border-chatbox-border-primary',
             isSmallScreen ? 'w-full border-r-0' : 'flex-[1_0_auto]'
           )}
         >
@@ -229,7 +229,7 @@ export function SettingsRoot() {
         </Stack>
       )}
       {!(isSmallScreen && routerState.location.pathname === '/settings') && (
-        <Box flex="1 1 80%" className="overflow-auto">
+        <Box flex="1 1 80%" className="editorial-settings-content overflow-auto">
           <Outlet />
         </Box>
       )}

@@ -6,6 +6,7 @@ All notable changes to the Community Edition fork are documented here.
 
 ### Fix
 
+- Keep sidebar and main workspace geometry within the viewport so centered chat content and composer controls do not overflow beside the fixed drawer.
 - Restore clean TanStack Router code generation under the Electron renderer root and keep copilot search in the generated route tree.
 - Preserve mobile model-tab swipe navigation on React 19 by replacing the unmaintained `react-swipeable-views` package with `react-swipeable`.
 - Port the missing-native-target LibSQL fallback patch to LibSQL 0.5.29; the former DeepSeek V4 patch is now supplied upstream by the current SDK.
@@ -18,6 +19,7 @@ All notable changes to the Community Edition fork are documented here.
 
 ### Update
 
+- Refresh the application shell, navigation, conversation surfaces, composer, settings, typography, spacing, controls, focus states, and light/dark palettes under a cohesive editorial interface system.
 - Refresh direct dependencies to their latest compatible stable releases, including React 19, Electron 43, current AI SDK provider lines, EPUB 2, and OfficeParser 7, with broad major or minor manifest ranges and a reproducible lockfile.
 - Update compatibility code for current React refs/events, Electron native file paths, EPUB and OfficeParser parsing, MCP events, provider options, and router generation.
 - Remove obsolete webpack, Babel, and ESLint scaffolding plus redundant bundled-type packages now that electron-vite, Biome, and package-owned declarations cover those responsibilities.

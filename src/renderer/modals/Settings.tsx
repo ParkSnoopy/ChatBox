@@ -69,15 +69,18 @@ export const SettingsModal: FC<SettingsModalProps> = (props) => {
       // title={<Title order={3}>{t('Settings')}</Title>}
       withCloseButton={false}
       classNames={{
-        content: clsx('h-full'),
+        content: clsx('editorial-settings-modal h-full'),
         header: 'hidden',
         body: clsx('!p-0 flex-1  flex flex-col h-full'),
       }}
       transitionProps={{ transition: 'fade-up' }}
     >
-      <Flex flex="0 0 auto" className="title-bar border-0 border-b border-chatbox-border-primary border-solid">
+      <Flex
+        flex="0 0 auto"
+        className="editorial-settings-modal-header title-bar border-0 border-b border-chatbox-border-primary border-solid"
+      >
         <div className={clsx('flex-[1_1_0]', needRoomForMacWindowControls ? 'min-w-16' : '')} />
-        <Flex p="sm" align="center" w={'100%'} maw={1200} gap="xs">
+        <Flex px="xl" py="md" align="center" w={'100%'} maw={1280} gap="xs">
           <Title order={3} flex={1}>
             {t('Settings')}
           </Title>
@@ -101,7 +104,7 @@ export const SettingsModal: FC<SettingsModalProps> = (props) => {
         </Flex>
         <div className={clsx('flex-[1_1_0]')} />
       </Flex>
-      <Box flex={1} w="100%" maw={1200} mx="auto" className="overflow-auto">
+      <Box flex={1} w="100%" maw={1280} mx="auto" className="overflow-auto">
         <RouterProvider router={modalRouter} />
       </Box>
       <Toaster

@@ -54,10 +54,13 @@ export default function Header(props: { session: Session }) {
   return (
     <>
       <Flex
-        h={48}
+        h={64}
         align="center"
         px="md"
-        className={clsx('flex-none title-bar', isSmallScreen ? 'bg-chatbox-background-primary' : '')}
+        className={clsx(
+          'editorial-page-header flex-none title-bar',
+          isSmallScreen ? 'bg-chatbox-background-primary' : ''
+        )}
       >
         {(!showSidebar || isSmallScreen) && (
           <Flex align="center" className={needRoomForMacWindowControls ? 'pl-20' : ''}>
@@ -115,7 +118,7 @@ export default function Header(props: { session: Session }) {
         <WindowControls className="-mr-3 ml-2" />
       </Flex>
 
-      <Divider />
+      <Divider className="editorial-header-divider" />
     </>
   )
 }
