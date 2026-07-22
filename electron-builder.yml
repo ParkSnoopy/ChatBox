@@ -45,17 +45,11 @@ dmg:
 
 win:
   target:
-    - target: nsis
+    - target: zip
       arch:
         - x64
         - arm64
-  verifyUpdateCodeSignature: false
-  artifactName: ${productName}-${version}-Setup.${ext}
-
-nsis:
-  oneClick: false
-  allowToChangeInstallationDirectory: true
-  include: assets/installer.nsh
+  artifactName: ${productName}-${version}-Windows-${arch}.${ext}
 
 linux:
   target:

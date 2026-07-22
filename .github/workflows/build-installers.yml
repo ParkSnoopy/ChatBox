@@ -110,8 +110,8 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  windows-installer:
-    name: Windows Installer
+  windows-portable:
+    name: Windows Portable ZIP
     runs-on: windows-2022
     timeout-minutes: 45
     env:
@@ -138,14 +138,14 @@ jobs:
       - name: Build application
         run: pnpm run build
 
-      - name: Build unsigned Windows installer
-        run: pnpm exec electron-builder build --publish never --win nsis --x64
+      - name: Build Windows portable ZIP
+        run: pnpm exec electron-builder build --publish never --win zip --x64
 
-      - name: Upload Windows installer
+      - name: Upload Windows portable ZIP
         uses: actions/upload-artifact@v7
         with:
-          name: Chatbox-Windows-x64
-          path: release/build/*.exe
+          name: Chatbox-Windows-x64-Portable
+          path: release/build/*.zip
           if-no-files-found: error
           retention-days: 14
 
@@ -192,7 +192,7 @@ jobs:
     name: Publish Rolling Release
     needs:
       - android-apk
-      - windows-installer
+      - windows-portable
       - linux-appimage
     runs-on: ubuntu-24.04
     timeout-minutes: 15

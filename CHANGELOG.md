@@ -6,11 +6,12 @@ All notable changes to the Community Edition fork are documented here.
 
 ### Fix
 
-- Made installer CI use the `packageManager` pnpm version, current GitHub actions, and latest Node.js 22 release, removing the duplicate pnpm version failure.
+- Use the `packageManager` pnpm version, current GitHub actions, and latest Node.js 22 release in installer CI, removing the duplicate pnpm version failure.
+- Change Windows CI output from an NSIS installer to a portable x64 ZIP bundle.
 
-### Changed
+### Update
 
-- Added a GitHub Actions installer workflow for a signed Android release APK, Windows x64 NSIS, and Linux x86_64 AppImage.
+- Add a GitHub Actions installer workflow for a signed Android release APK, Windows x64 portable ZIP, and Linux x86_64 AppImage.
 - Added dated `rolling-YYYYMMDD` GitHub Release publishing and a moving `latest` tag after all platform builds pass.
 - Added the Capacitor configuration needed to generate the Android project in CI.
 - Standardized the Electron and Android application ID on `com.chatbox.app` and added a CI assertion for the generated Android package.
@@ -28,7 +29,7 @@ All notable changes to the Community Edition fork are documented here.
 - Changed the Electron application ID to `com.chatbox.app`.
 - Bundled legacy demo and copilot artwork locally instead of loading it from Chatbox-hosted URLs.
 
-### Removed
+### Remove
 
 - Chatbox account authentication and deep-link login handling.
 - License schemas, activation state, hosted-plan checks, and premium upsell UI.
