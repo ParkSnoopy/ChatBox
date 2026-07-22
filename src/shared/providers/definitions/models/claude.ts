@@ -66,7 +66,7 @@ export default class Claude extends AbstractAISDKModel {
     // Anthropic API requires only one of temperature or topP to be specified
     // Prefer temperature as recommended by Anthropic
     const callSettings: CallSettings = {
-      providerOptions,
+      providerOptions: providerOptions as unknown as CallSettings['providerOptions'],
       maxOutputTokens: this.options.maxOutputTokens,
     }
 

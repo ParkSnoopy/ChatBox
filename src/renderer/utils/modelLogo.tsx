@@ -18,7 +18,7 @@ import MoonshotMono from '@lobehub/icons/es/Moonshot/components/Mono'
 import OpenAIMono from '@lobehub/icons/es/OpenAI/components/Mono'
 import PerplexityColor from '@lobehub/icons/es/Perplexity/components/Color'
 import QwenColor from '@lobehub/icons/es/Qwen/components/Color'
-import StepfunColor from '@lobehub/icons/es/Stepfun/components/Color'
+
 import YiColor from '@lobehub/icons/es/Yi/components/Color'
 import ZhipuColor from '@lobehub/icons/es/Zhipu/components/Color'
 
@@ -87,9 +87,6 @@ const modelLogoConfigs: ModelLogoConfig[] = [
 
   // MiniMax
   { pattern: /minimax|abab/i, icon: MinimaxColor },
-
-  // StepFun
-  { pattern: /step-/i, icon: StepfunColor },
 
   // Cohere
   { pattern: /cohere|command-r/i, icon: CohereColor },

@@ -405,7 +405,6 @@ describe('migrateStorage test', () => {
     // All storage containers are empty
 
     // No old storage with data
-
     ;(getOldVersionStorages as ReturnType<typeof vi.fn>).mockReturnValueOnce([])
 
     const migration = await import('@/stores/migration')
@@ -674,7 +673,6 @@ describe('migrateStorage test', () => {
     const mockIndexedDBStorage = createOldStorageMock('INDEXEDDB', oldIndexedDBData)
 
     // Return both storages - migration should pick the newest (IndexedDB v12)
-
     ;(getOldVersionStorages as ReturnType<typeof vi.fn>).mockReturnValueOnce([mockLocalStorage, mockIndexedDBStorage])
 
     const migration = await import('@/stores/migration')

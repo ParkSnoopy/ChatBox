@@ -18,11 +18,15 @@ export default function PictureDialog(props: {}) {
     return null
   }
   return (
-    <_PictureDialog picture={pictureShow.picture} onSave={pictureShow.onSave} extraButtons={pictureShow.extraButtons} />
+    <PictureDialogContent
+      picture={pictureShow.picture}
+      onSave={pictureShow.onSave}
+      extraButtons={pictureShow.extraButtons}
+    />
   )
 }
 
-function _PictureDialog(props: {
+function PictureDialogContent(props: {
   picture: MessagePicture
   onSave?: () => void
   extraButtons?: {

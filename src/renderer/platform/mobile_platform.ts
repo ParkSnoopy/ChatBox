@@ -13,6 +13,7 @@ import { SQLiteSessionMetaStorage } from '@/storage/SQLiteSessionMetaStorage'
 import { IndexedDBTaskSessionStorage, type TaskSessionStorage } from '@/storage/TaskSessionStorage'
 import { CHATBOX_BUILD_PLATFORM } from '@/variables'
 import { getBrowser, getOS } from '../packages/navigator'
+import { getBestEffortFileNativePath } from '../utils/file-native-path'
 import type { Platform, PlatformType } from './interfaces'
 import type { KnowledgeBaseController } from './knowledge-base/interface'
 import MobileExporter from './mobile_exporter'
@@ -225,7 +226,7 @@ export default class MobilePlatform extends MobileSQLiteStorage implements Platf
   }
 
   getLocalFilePath(file: File): string {
-    return file.path || ''
+    return getBestEffortFileNativePath(file)
   }
 
   public async parseUrl(url: string): Promise<{ key: string; title: string }> {

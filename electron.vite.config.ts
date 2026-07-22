@@ -64,7 +64,7 @@ export function injectViewportContent(isDesktop: boolean): Plugin {
 
 /**
  * Vite plugin to replace dvh units with vh units
- * This replaces the webpack string-replace-loader functionality
+ * Implemented as a Vite transform so desktop and web builds share the same behavior.
  */
 export function dvhToVh(): Plugin {
   return {
@@ -170,8 +170,8 @@ export default defineConfig(({ mode }) => {
         TanStackRouterVite({
           target: 'react',
           autoCodeSplitting: true,
-          routesDirectory: './src/renderer/routes',
-          generatedRouteTree: './src/renderer/routeTree.gen.ts',
+          routesDirectory: './routes',
+          generatedRouteTree: './routeTree.gen.ts',
         }),
         react({}),
         dvhToVh(),

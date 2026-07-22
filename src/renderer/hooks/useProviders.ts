@@ -57,6 +57,7 @@ export const useProviders = () => {
               model,
             }
           }
+          return undefined
         })
         .filter((fm) => !!fm),
     [settings.favoritedModels, providers]

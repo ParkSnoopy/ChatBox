@@ -59,7 +59,7 @@ export default class CustomClaude extends AbstractAISDKModel {
     }
 
     const callSettings: CallSettings = {
-      providerOptions,
+      providerOptions: providerOptions as unknown as CallSettings['providerOptions'],
       maxOutputTokens: this.options.maxOutputTokens,
     }
 

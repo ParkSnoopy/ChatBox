@@ -67,9 +67,7 @@ export function CopilotItem({ copilot, type = 'local', highlightTerm = '' }: Cop
                 <ImageInStorage storageKey={avatar.storageKey} className="object-cover object-center w-full h-full" />
               ) : (
                 // Fallback: first character of name
-                name
-                  ?.charAt(0)
-                  ?.toUpperCase()
+                name?.charAt(0)?.toUpperCase()
               )}
             </Avatar>
           ) : (

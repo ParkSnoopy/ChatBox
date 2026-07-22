@@ -45,6 +45,10 @@ function makeDirent(name: string, isDir: boolean): Dirent {
   } as Dirent
 }
 
+function mockDirectoryEntries(entries: Dirent[]) {
+  mockedReaddirSync.mockReturnValue(entries as never)
+}
+
 describe('discoverSkills', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -61,7 +65,7 @@ describe('discoverSkills', () => {
 
   it('should discover valid skills from directory', () => {
     mockedExistsSync.mockReturnValue(true)
-    mockedReaddirSync.mockReturnValue([makeDirent('my-skill', true)] as Dirent[])
+    mockDirectoryEntries([makeDirent('my-skill', true)])
     mockedParseSkillFile.mockReturnValue({
       metadata: { name: 'my-skill', description: 'Custom skill' },
       body: 'Custom body content',
@@ -78,7 +82,7 @@ describe('discoverSkills', () => {
 
   it('should skip non-directory entries', () => {
     mockedExistsSync.mockReturnValue(true)
-    mockedReaddirSync.mockReturnValue([makeDirent('readme.md', false)] as Dirent[])
+    mockDirectoryEntries([makeDirent('readme.md', false)])
 
     const result = discoverSkills('/skills')
 
@@ -90,7 +94,7 @@ describe('discoverSkills', () => {
       if (p === '/skills') return true
       return false
     })
-    mockedReaddirSync.mockReturnValue([makeDirent('no-skill-md', true)] as Dirent[])
+    mockDirectoryEntries([makeDirent('no-skill-md', true)])
 
     const result = discoverSkills('/skills')
 
@@ -99,7 +103,7 @@ describe('discoverSkills', () => {
 
   it('should handle duplicate skill names by keeping first occurrence', () => {
     mockedExistsSync.mockReturnValue(true)
-    mockedReaddirSync.mockReturnValue([makeDirent('dup-skill', true), makeDirent('dup-skill-2', true)] as Dirent[])
+    mockDirectoryEntries([makeDirent('dup-skill', true), makeDirent('dup-skill-2', true)])
     mockedParseSkillFile
       .mockReturnValueOnce({
         metadata: { name: 'dup-skill', description: 'First' },
@@ -128,7 +132,7 @@ describe('discoverSkills', () => {
 
   it('should calculate bodyTokenEstimate for custom skills', () => {
     mockedExistsSync.mockReturnValue(true)
-    mockedReaddirSync.mockReturnValue([makeDirent('my-skill', true)] as Dirent[])
+    mockDirectoryEntries([makeDirent('my-skill', true)])
     const body = 'a'.repeat(400)
     mockedParseSkillFile.mockReturnValue({
       metadata: { name: 'my-skill', description: 'desc' },
@@ -143,7 +147,7 @@ describe('discoverSkills', () => {
 
   it('should skip skills where parser returns null', () => {
     mockedExistsSync.mockReturnValue(true)
-    mockedReaddirSync.mockReturnValue([makeDirent('bad-skill', true)] as Dirent[])
+    mockDirectoryEntries([makeDirent('bad-skill', true)])
     mockedParseSkillFile.mockReturnValue(null)
 
     const result = discoverSkills('/skills')

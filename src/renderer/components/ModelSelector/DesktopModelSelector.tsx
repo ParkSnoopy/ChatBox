@@ -14,7 +14,7 @@ import type { ProviderModelInfo } from '@shared/types'
 import { IconSearch } from '@tabler/icons-react'
 import clsx from 'clsx'
 import { useAtom } from 'jotai'
-import { cloneElement, forwardRef, isValidElement, type MouseEvent, type ReactElement, useMemo } from 'react'
+import { cloneElement, forwardRef, isValidElement, type ReactElement, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useProviders } from '@/hooks/useProviders'
 import { navigateToSettings } from '@/modals/Settings'
@@ -195,13 +195,23 @@ export const DesktopModelSelector = forwardRef<HTMLDivElement, DesktopModelSelec
       <Combobox store={combobox} width={350} withinPortal={true} {...comboboxProps} onOptionSubmit={handleOptionSubmit}>
         <Combobox.Target targetType="button">
           {isValidElement(children) ? (
-            cloneElement(children as ReactElement, {
-              onClick: (e: MouseEvent<HTMLButtonElement, MouseEvent>) => {
-                children.props?.onClick?.(e)
-                combobox.toggleDropdown()
-              },
-              ref,
-            })
+            cloneElement(
+              children as ReactElement<{
+                onClick?: React.MouseEventHandler<HTMLDivElement>
+                ref?: React.Ref<HTMLDivElement>
+              }>,
+              {
+                onClick: (e: React.MouseEvent<HTMLDivElement>) => {
+                  ;(
+                    children as ReactElement<{
+                      onClick?: React.MouseEventHandler<HTMLDivElement>
+                    }>
+                  ).props.onClick?.(e)
+                  combobox.toggleDropdown()
+                },
+                ref,
+              }
+            )
           ) : (
             <button onClick={() => combobox.toggleDropdown()} className="border-none bg-transparent p-0 flex">
               {children}

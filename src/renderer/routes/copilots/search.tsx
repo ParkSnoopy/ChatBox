@@ -11,7 +11,7 @@ const searchSchema = z.object({
   q: z.string().optional(),
 })
 
-export const Route = createFileRoute('/copilots/search' as never)({
+export const Route = createFileRoute('/copilots/search')({
   component: CopilotSearch,
   validateSearch: zodValidator(searchSchema),
 })

@@ -278,7 +278,7 @@ const InputBox = forwardRef<InputBoxRef, InputBoxProps>(
     const [hasTextContent, setHasTextContent] = useState(false)
     const draftMessageIdRef = useRef<string | undefined>(undefined)
 
-    const debouncedUpdateTimerRef = useRef<ReturnType<typeof setTimeout>>()
+    const debouncedUpdateTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
     const resetHistoryIndexRef = useRef<() => void>(() => {})
 
     // Called only on real user typing (not programmatic setValue), to avoid resetting history navigation
@@ -675,7 +675,7 @@ const InputBox = forwardRef<InputBoxRef, InputBoxProps>(
     const insertFilesRef = useRef<(files: File[]) => void>(() => {})
     const insertLinksRef = useRef<(urls: string[]) => void>(() => {})
 
-    const closeSelectModelErrorTipCb = useRef<NodeJS.Timeout>()
+    const closeSelectModelErrorTipCb = useRef<NodeJS.Timeout | undefined>(undefined)
     const handleSubmit = async (needGenerating = true, options: SubmitOptions = {}) => {
       if (
         disableSubmit ||

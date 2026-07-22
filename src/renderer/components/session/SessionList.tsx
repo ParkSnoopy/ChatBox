@@ -95,7 +95,6 @@ export default function SessionList(props: Props) {
     () =>
       hasNextPage
         ? {
-            // biome-ignore lint/nursery/noNestedComponentDefinitions: Virtuoso requires a component factory tied to pagination state.
             Footer: () => (
               <Flex justify="center" py="xs">
                 <IconLoader2 size={16} className="animate-spin" style={{ color: 'var(--mantine-color-dimmed)' }} />

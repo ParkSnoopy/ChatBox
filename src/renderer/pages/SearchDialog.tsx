@@ -42,7 +42,7 @@ export default function SearchDialog(props: Props) {
       }, 200) // 延迟200毫秒，等待组件元素挂载完成
     }
   }, [open])
-  const onSearchInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const onSearchInput = (e: React.InputEvent<HTMLInputElement>) => {
     const input = e.currentTarget.value
     setMode('command')
     _setSearchInput(input)

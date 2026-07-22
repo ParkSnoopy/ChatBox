@@ -18,7 +18,7 @@ export async function parseUrlContentFree(url: string) {
   const documentString = await response.text()
   const document = new DOMParser().parseFromString(documentString, 'text/html')
   const result = new Readability(document).parse()
-  const text = result?.textContent.trim()
+  const text = result?.textContent?.trim()
   if (!text) throw new Error(`No readable content found at ${url}`)
   const key = `parseUrl-` + uuidv4()
   await platform.setStoreBlob(key, text)

@@ -7,6 +7,7 @@ import { type ImageGenerationStorage, IndexedDBImageGenerationStorage } from '@/
 import { IndexedDBSessionMetaStorage, type SessionMetaStorage } from '@/storage/SessionMetaStorage'
 import { IndexedDBTaskSessionStorage, type TaskSessionStorage } from '@/storage/TaskSessionStorage'
 import { getBrowser, getOS } from '../packages/navigator'
+import { getBestEffortFileNativePath } from '../utils/file-native-path'
 import type { Platform, PlatformType } from './interfaces'
 import type { KnowledgeBaseController } from './knowledge-base/interface'
 import type { SessionAttachmentRagController } from './session-attachment-rag/interface'
@@ -141,7 +142,7 @@ export default class WebPlatform extends IndexedDBStorage implements Platform {
   }
 
   getLocalFilePath(file: File): string {
-    return file.path || ''
+    return getBestEffortFileNativePath(file)
   }
 
   public async parseUrl(url: string): Promise<{ key: string; title: string }> {

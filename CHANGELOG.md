@@ -6,6 +6,10 @@ All notable changes to the Community Edition fork are documented here.
 
 ### Fix
 
+- Restore clean TanStack Router code generation under the Electron renderer root and keep copilot search in the generated route tree.
+- Preserve mobile model-tab swipe navigation on React 19 by replacing the unmaintained `react-swipeable-views` package with `react-swipeable`.
+- Port the missing-native-target LibSQL fallback patch to LibSQL 0.5.29; the former DeepSeek V4 patch is now supplied upstream by the current SDK.
+- Declare `adm-zip` as a direct runtime dependency for MinerU archives instead of relying on accidental transitive installation.
 - Use the `packageManager` pnpm version, current GitHub actions, and latest Node.js 22 release in installer CI, removing the duplicate pnpm version failure.
 - Change Windows CI output from an NSIS installer to a portable x64 ZIP bundle.
 - Create missing rolling release tags instead of calling GitHub's update-only reference endpoint.
@@ -14,6 +18,9 @@ All notable changes to the Community Edition fork are documented here.
 
 ### Update
 
+- Refresh direct dependencies to their latest compatible stable releases, including React 19, Electron 43, current AI SDK provider lines, EPUB 2, and OfficeParser 7, with broad major or minor manifest ranges and a reproducible lockfile.
+- Update compatibility code for current React refs/events, Electron native file paths, EPUB and OfficeParser parsing, MCP events, provider options, and router generation.
+- Remove obsolete webpack, Babel, and ESLint scaffolding plus redundant bundled-type packages now that electron-vite, Biome, and package-owned declarations cover those responsibilities.
 - Add a GitHub Actions installer workflow for a signed Android release APK, Windows x64 portable ZIP, and Linux x86_64 AppImage.
 - Added dated `rolling-YYYYMMDD` GitHub Release publishing and a moving `latest` tag after all platform builds pass.
 - Added the Capacitor configuration needed to generate the Android project in CI.
@@ -46,6 +53,7 @@ All notable changes to the Community Edition fork are documented here.
 
 ### Security and privacy
 
+- Reduce `pnpm audit` findings from 258 (including 7 critical and 115 high) to 2 low-severity transitive advisories, with patched transitive resolutions and narrowly documented release-age exceptions for security fixes.
 - Artifact previews now use sandboxed local `srcDoc` rendering.
 - URL parsing and document parsing no longer upload content to Chatbox services.
 - Unknown retired settings keys are stripped by the current settings schema.

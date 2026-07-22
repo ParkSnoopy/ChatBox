@@ -40,7 +40,7 @@ const SkillsSpotlight: FC<{
   const [searchQuery, setSearchQuery] = useState('')
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('')
   const [installing, setInstalling] = useState<string | null>(null)
-  const searchDebounceRef = useRef<ReturnType<typeof setTimeout>>()
+  const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const translatedSearchRef = useRef<Map<string, { name: string; description: string }>>(new Map())
 
   // Register in overlay stack so ESC only closes the topmost layer

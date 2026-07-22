@@ -6,3 +6,19 @@ packages:
 minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   - "@ruguoapp/*"
+  # Security-fix releases may bypass the normal seven-day waiting period.
+  - adm-zip
+  - "@hono/node-server"
+  - "@opentelemetry/auto-instrumentations-node"
+  - "@opentelemetry/core"
+  - "@opentelemetry/exporter-prometheus"
+  - "@opentelemetry/propagator-jaeger"
+  - "@opentelemetry/sdk-node"
+  - esbuild
+  - fast-uri
+  - fast-xml-parser
+  - file-type
+  - jsondiffpatch
+  - protobufjs
+  - sharp
+  - tar

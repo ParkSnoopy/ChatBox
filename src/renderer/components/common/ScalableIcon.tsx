@@ -8,6 +8,7 @@ type Props = Omit<IconProps, 'size'> & {
 }
 
 function ScalableIconInner({ icon: IconComponent, size = 16, ...others }: Props, ref: ForwardedRef<SVGSVGElement>) {
+  // biome-ignore lint/correctness/useHookAtTopLevel: This function is a forwardRef render component.
   const theme = useMantineTheme()
   const scale = theme.scale ?? 1
   const Icon = IconComponent as ComponentType<IconProps & { ref?: ForwardedRef<SVGSVGElement> }>

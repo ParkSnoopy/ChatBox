@@ -5,7 +5,7 @@ import clsx from 'clsx'
 import { useAtom } from 'jotai'
 import { forwardRef, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import SwipeableViews from 'react-swipeable-views'
+import { useSwipeable } from 'react-swipeable'
 import { Drawer } from 'vaul'
 import { useProviders } from '@/hooks/useProviders'
 import { collapsedProvidersAtom } from '@/stores/atoms/uiAtoms'
@@ -62,15 +62,16 @@ export const MobileModelSelector = forwardRef<HTMLDivElement, MobileModelSelecto
       return allFavoritedModels.filter((fm) => fm.model && fm.provider && modelFilter(fm.model, fm.provider.id))
     }, [allFavoritedModels, modelFilter])
     const [open, setOpen] = useState(false)
-
-    // Convert activeTab to index for SwipeableViews (0 = 'all', 1 = 'favorite')
-    const swipeIndex = useMemo(() => {
-      return activeTab === 'favorite' ? 1 : 0
-    }, [activeTab])
-
-    const handleSwipeChange = (index: number) => {
-      onTabChange(index === 0 ? 'all' : 'favorite')
-    }
+    const swipeHandlers = useSwipeable({
+      delta: 24,
+      preventScrollOnSwipe: true,
+      onSwipedLeft: () => {
+        if (activeTab === 'all') onTabChange('favorite')
+      },
+      onSwipedRight: () => {
+        if (activeTab === 'favorite') onTabChange('all')
+      },
+    })
 
     const toggleProviderCollapse = (providerId: string) => {
       setCollapsedProviders((prev) => ({
@@ -151,110 +152,102 @@ export const MobileModelSelector = forwardRef<HTMLDivElement, MobileModelSelecto
                 </Tabs.List>
               </Tabs>
 
-              <Stack gap="md" className="flex-1 relative overflow-hidden">
-                <SwipeableViews
-                  index={swipeIndex}
-                  onChangeIndex={handleSwipeChange}
-                  resistance
-                  style={{ height: '100%', width: '100%' }}
-                  containerStyle={{ height: '100%' }}
-                  slideStyle={{
-                    overflow: 'auto',
-                    scrollbarWidth: 'none',
-                    WebkitOverflowScrolling: 'touch',
-                    height: '100%',
-                  }}
+              <Stack {...swipeHandlers} gap="md" className="flex-1 relative overflow-hidden">
+                {/* All Tab Content */}
+                <Stack
+                  gap="md"
+                  className={clsx('px-2 h-full overflow-y-auto scrollbar-none', activeTab === 'favorite' && 'hidden')}
                 >
-                  {/* All Tab Content */}
-                  <Stack gap="md" className="px-2 h-full overflow-y-auto scrollbar-none">
-                    <TextInput
-                      value={search}
-                      onChange={(event) => onSearchChange(event.currentTarget.value)}
-                      placeholder={t('Search models') as string}
-                      leftSection={<ScalableIcon icon={IconSearch} />}
-                      className="mt-2"
-                    />
+                  <TextInput
+                    value={search}
+                    onChange={(event) => onSearchChange(event.currentTarget.value)}
+                    placeholder={t('Search models') as string}
+                    leftSection={<ScalableIcon icon={IconSearch} />}
+                    className="mt-2"
+                  />
 
-                    {showAuto && (
-                      <Flex
-                        component="button"
-                        align="center"
-                        gap="xs"
-                        px="sm"
-                        py="xs"
-                        className={clsx(
-                          'rounded-md outline-none',
-                          !selectedProviderId && !selectedModelId
-                            ? SELECTED_BG_CLASS
-                            : 'bg-transparent active:bg-chatbox-background-brand-secondary-hover'
-                        )}
-                        onClick={() => {
-                          handleOptionSubmit('')
-                        }}
+                  {showAuto && (
+                    <Flex
+                      component="button"
+                      align="center"
+                      gap="xs"
+                      px="sm"
+                      py="xs"
+                      className={clsx(
+                        'rounded-md outline-none',
+                        !selectedProviderId && !selectedModelId
+                          ? SELECTED_BG_CLASS
+                          : 'bg-transparent active:bg-chatbox-background-brand-secondary-hover'
+                      )}
+                      onClick={() => {
+                        handleOptionSubmit('')
+                      }}
+                    >
+                      <Text
+                        span
+                        size="md"
+                        c="chatbox-secondary"
+                        lineClamp={1}
+                        className="flex-grow-0 flex-shrink text-left"
                       >
-                        <Text
-                          span
-                          size="md"
-                          c="chatbox-secondary"
-                          lineClamp={1}
-                          className="flex-grow-0 flex-shrink text-left"
-                        >
-                          {autoText || t('Auto')}
-                        </Text>
-                      </Flex>
-                    )}
-                    {filteredProviders.map((provider) => {
-                      const isCollapsed = collapsedProviders[provider.id] || false
-                      if (!provider.models?.length) return null
-                      return (
-                        <Stack key={provider.id} gap="xs">
-                          <ProviderHeader
-                            isCollapsed={isCollapsed}
-                            provider={provider}
-                            modelCount={provider.models?.length || 0}
-                            onClick={() => toggleProviderCollapse(provider.id)}
-                            variant="mobile"
-                          />
+                        {autoText || t('Auto')}
+                      </Text>
+                    </Flex>
+                  )}
+                  {filteredProviders.map((provider) => {
+                    const isCollapsed = collapsedProviders[provider.id] || false
+                    if (!provider.models?.length) return null
+                    return (
+                      <Stack key={provider.id} gap="xs">
+                        <ProviderHeader
+                          isCollapsed={isCollapsed}
+                          provider={provider}
+                          modelCount={provider.models?.length || 0}
+                          onClick={() => toggleProviderCollapse(provider.id)}
+                          variant="mobile"
+                        />
 
-                          <Collapse in={!isCollapsed}>
-                            <Stack gap={4}>
-                              {provider.models?.map((model: ProviderModelInfo) => {
-                                const isFavorited = isFavoritedModel(provider.id, model.modelId)
-                                return (
-                                  <ModelItemInDrawer
-                                    key={model.modelId}
-                                    providerId={provider.id}
-                                    model={model}
-                                    isFavorited={isFavorited}
-                                    isSelected={selectedProviderId === provider.id && selectedModelId === model.modelId}
-                                    onSelect={() => {
-                                      handleOptionSubmit(`${provider.id}/${model.modelId}`)
-                                    }}
-                                    onToggleFavorited={() => {
-                                      if (isFavorited) {
-                                        unfavoriteModel(provider.id, model.modelId)
-                                      } else {
-                                        favoriteModel(provider.id, model.modelId)
-                                      }
-                                    }}
-                                  />
-                                )
-                              })}
-                            </Stack>
-                          </Collapse>
-                        </Stack>
-                      )
-                    })}
+                        <Collapse in={!isCollapsed}>
+                          <Stack gap={4}>
+                            {provider.models?.map((model: ProviderModelInfo) => {
+                              const isFavorited = isFavoritedModel(provider.id, model.modelId)
+                              return (
+                                <ModelItemInDrawer
+                                  key={model.modelId}
+                                  providerId={provider.id}
+                                  model={model}
+                                  isFavorited={isFavorited}
+                                  isSelected={selectedProviderId === provider.id && selectedModelId === model.modelId}
+                                  onSelect={() => {
+                                    handleOptionSubmit(`${provider.id}/${model.modelId}`)
+                                  }}
+                                  onToggleFavorited={() => {
+                                    if (isFavorited) {
+                                      unfavoriteModel(provider.id, model.modelId)
+                                    } else {
+                                      favoriteModel(provider.id, model.modelId)
+                                    }
+                                  }}
+                                />
+                              )
+                            })}
+                          </Stack>
+                        </Collapse>
+                      </Stack>
+                    )
+                  })}
 
-                    <div className="h-[--mobile-safe-area-inset-bottom] min-h-4" />
-                  </Stack>
+                  <div className="h-[--mobile-safe-area-inset-bottom] min-h-4" />
+                </Stack>
 
-                  {/* Favorite Tab Content */}
-                  <Stack gap="md" className="px-2 h-full overflow-y-auto scrollbar-none">
-                    {renderFavoriteTab()}
-                    <div className="h-[--mobile-safe-area-inset-bottom] min-h-4" />
-                  </Stack>
-                </SwipeableViews>
+                {/* Favorite Tab Content */}
+                <Stack
+                  gap="md"
+                  className={clsx('px-2 h-full overflow-y-auto scrollbar-none', activeTab !== 'favorite' && 'hidden')}
+                >
+                  {renderFavoriteTab()}
+                  <div className="h-[--mobile-safe-area-inset-bottom] min-h-4" />
+                </Stack>
               </Stack>
             </Stack>
           </Drawer.Content>

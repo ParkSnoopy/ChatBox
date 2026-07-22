@@ -23,6 +23,7 @@ export default function LinkTargetBlank(props: {
       }}
       href={href}
       target="_blank"
+      rel="noopener"
     >
       {children}
     </a>

@@ -38,7 +38,8 @@ Vocabulary and concept map for the Chatbox (Community Edition) codebase. When th
 - Routing: TanStack Router, file-based under `src/renderer/routes/` (`__root.tsx` shell, `session/$sessionId.tsx` main chat view, `settings/*` settings pages).
 - State: Jotai atoms (`stores/atoms/`) for session/config/UI state plus module stores (`*Store.ts` files with actions in `*Actions.ts`). React Query client in `stores/queryClient.ts` for async data.
 - i18n: i18next; locales managed with `i18next-parser`, error-key sync script (`pnpm check:error-i18n-keys`), `pnpm translate`.
-- Build: electron-vite (main/preload/renderer), targets desktop (electron-builder), web (`CHATBOX_BUILD_PLATFORM=web`), mobile (Capacitor, `CHATBOX_BUILD_TARGET=mobile_app`).
+- Build: electron-vite (main/preload/renderer), targets desktop (electron-builder), web (`CHATBOX_BUILD_PLATFORM=web`), mobile (Capacitor, `CHATBOX_BUILD_TARGET=mobile_app`). TanStack Router paths are relative to the renderer root; legacy webpack and ESLint scaffolding is not part of the build.
+- Dependency policy: direct dependencies use broad compatible major or minor ranges (for example `19` or `0.13`) while `pnpm-lock.yaml` provides reproducibility. `pnpm.overrides` carries audited transitive security floors, and `minimumReleaseAgeExclude` is limited to packages whose patched releases must bypass the normal seven-day delay.
 
 ## Invariants
 
@@ -48,6 +49,7 @@ Vocabulary and concept map for the Chatbox (Community Edition) codebase. When th
 - `snapshot.generated.ts` is generated, not hand-edited.
 - Message content is always `contentParts`; use shared helpers (`getMessageText`, `sequenceMessages`) instead of ad-hoc field access.
 - Adding a settings key requires a migration entry in `stores/migration.ts`.
+- Dependency upgrades must preserve all desktop, web, and mobile feature paths; compatibility migrations and replacement packages are preferred over silently dropping behavior.
 - Provider definitions are declarative data; adding a provider = new file in `src/shared/providers/definitions/` + registry wiring, not scattered conditionals.
 - No renderer or main-process feature may call Chatbox-hosted APIs, proxies, remote configuration, analytics, or crash-reporting endpoints.
 - Server-bound features must either use a user-configured provider or have a local implementation. Do not silently fall back to a hosted Chatbox service.
