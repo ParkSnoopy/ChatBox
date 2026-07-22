@@ -183,8 +183,8 @@ jobs:
       - name: Upload Linux AppImage
         uses: actions/upload-artifact@v7
         with:
-          name: Chatbox-Linux-x86_64-AppImage
           path: release/build/*.AppImage
+          archive: false
           if-no-files-found: error
           retention-days: 14
 

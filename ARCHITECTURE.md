@@ -105,6 +105,6 @@ Vitest (`vitest.config.ts`); unit tests colocated (`*.test.ts`), integration und
 
 - A signed Android release APK from a CI-generated Capacitor Android project. Signing credentials come from the `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` repository secrets.
 - An unsigned Windows x64 portable ZIP bundle on Windows Server 2022.
-- A Linux x86_64 AppImage on Ubuntu 24.04.
+- A Linux x86_64 AppImage on Ubuntu 24.04, uploaded directly without a ZIP wrapper.
 
 Each build remains available as a GitHub Actions artifact for 14 days. After all platform jobs pass, the workflow creates or updates the `rolling-YYYYMMDD` release with title `Release YYYYMMDD`, marks it as the latest GitHub Release, and force-moves the `latest` Git tag to the build commit.
