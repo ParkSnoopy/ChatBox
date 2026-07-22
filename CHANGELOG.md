@@ -8,6 +8,7 @@ All notable changes to the Community Edition fork are documented here.
 
 - Use the `packageManager` pnpm version, current GitHub actions, and latest Node.js 22 release in installer CI, removing the duplicate pnpm version failure.
 - Change Windows CI output from an NSIS installer to a portable x64 ZIP bundle.
+- Create missing rolling release tags instead of calling GitHub's update-only reference endpoint.
 
 ### Update
 
