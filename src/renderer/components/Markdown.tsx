@@ -90,8 +90,6 @@ function Markdown(props: {
   className?: string
   generating?: boolean
   forceColorScheme?: 'light' | 'dark'
-  onCodeCopy?: () => void
-  onPreviewWebpage?: () => void
 }) {
   const {
     children,
@@ -102,8 +100,6 @@ function Markdown(props: {
     className,
     generating,
     forceColorScheme,
-    onCodeCopy,
-    onPreviewWebpage,
   } = props
 
   const codeFences = useMemo(() => (children.match(/```/g) || []).length, [children])
@@ -134,8 +130,6 @@ function Markdown(props: {
                 enableMermaidRendering={enableMermaidRendering}
                 generating={generating && generatingCodeIndex === codeIndex}
                 forceColorScheme={forceColorScheme}
-                onCodeCopy={onCodeCopy}
-                onPreviewWebpage={onPreviewWebpage}
               />
             )
           },
@@ -150,16 +144,7 @@ function Markdown(props: {
             />
           ),
         }),
-        [
-          uniqueId,
-          hiddenCodeCopyButton,
-          enableMermaidRendering,
-          generating,
-          generatingCodeIndex,
-          forceColorScheme,
-          onCodeCopy,
-          onPreviewWebpage,
-        ]
+        [uniqueId, hiddenCodeCopyButton, enableMermaidRendering, generating, generatingCodeIndex, forceColorScheme]
       )}
     >
       {enableLaTeXRendering ? latex.processLaTeX(children) : children}
@@ -178,20 +163,9 @@ export const CodeRenderer = memo(
     generating?: boolean
     enableMermaidRendering?: boolean
     forceColorScheme?: 'light' | 'dark'
-    onCodeCopy?: () => void
-    onPreviewWebpage?: () => void
   }) => {
     const theme = useTheme()
-    const {
-      children,
-      className,
-      hiddenCodeCopyButton,
-      generating,
-      enableMermaidRendering,
-      forceColorScheme,
-      onCodeCopy,
-      onPreviewWebpage,
-    } = props
+    const { children, className, hiddenCodeCopyButton, generating, enableMermaidRendering, forceColorScheme } = props
     const language = /language-(\w+)/.exec(className || '')?.[1] || 'text'
     if (!String(children).includes('\n')) {
       return <InlineCode className={className}>{children}</InlineCode>
@@ -208,8 +182,6 @@ export const CodeRenderer = memo(
           language={language}
           generating={generating}
           forceColorScheme={forceColorScheme}
-          onCodeCopy={onCodeCopy}
-          onPreviewWebpage={onPreviewWebpage}
         >
           {children}
         </BlockCode>
@@ -333,8 +305,6 @@ type BlockCodeProps = {
   hiddenCodeCopyButton?: boolean
   generating?: boolean
   forceColorScheme?: 'light' | 'dark'
-  onCodeCopy?: () => void
-  onPreviewWebpage?: () => void
 }
 
 const CodeIcons: { [key: string]: ElementType<IconProps> } = {
@@ -424,16 +394,7 @@ const ShikiCodeBlock = memo(({ code, language, theme }: { code: string; language
 })
 
 const BlockCode = memo(
-  ({
-    children,
-    uniqueId,
-    hiddenCodeCopyButton,
-    language,
-    generating,
-    forceColorScheme,
-    onCodeCopy,
-    onPreviewWebpage,
-  }: BlockCodeProps) => {
+  ({ children, uniqueId, hiddenCodeCopyButton, language, generating, forceColorScheme }: BlockCodeProps) => {
     const { t } = useTranslation()
     const computedColorScheme = useComputedColorScheme()
     const colorScheme = forceColorScheme || computedColorScheme
@@ -454,9 +415,8 @@ const BlockCode = memo(
         event.stopPropagation()
         event.preventDefault()
         copy()
-        onCodeCopy?.()
       },
-      [copy, onCodeCopy]
+      [copy]
     )
     const onClickArtifact = useCallback(
       (event: React.MouseEvent) => {
@@ -477,7 +437,6 @@ const BlockCode = memo(
           return
         }
         // 应投放侧要求改触发点为分享按钮。但注意现在语义上是 mismatch 的
-        onPreviewWebpage?.()
         setDeploying(true)
         try {
           const url = await deployHtmlToEdgeOne(String(children))
@@ -488,7 +447,7 @@ const BlockCode = memo(
           setDeploying(false)
         }
       },
-      [canDeploy, children, t, onPreviewWebpage]
+      [canDeploy, children, t]
     )
 
     const needCollapse = useMemo(

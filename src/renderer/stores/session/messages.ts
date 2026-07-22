@@ -1,4 +1,3 @@
-import * as Sentry from '@sentry/react'
 import {
   AIProviderNoImplementedPaintError,
   ApiError,
@@ -278,7 +277,6 @@ export async function submitNewUserMessage(
         error instanceof AIProviderNoImplementedPaintError
       )
     ) {
-      Sentry.captureException(error) // unexpected error should be reported
     }
     let errorCode: number | undefined
     if (err instanceof BaseError) {

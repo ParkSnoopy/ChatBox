@@ -1,4 +1,3 @@
-import * as Sentry from '@sentry/react'
 import { ApiError, NetworkError } from '@shared/models/errors'
 import type { Language, Message, ModelProvider, SessionSettings, Settings } from '@shared/types'
 import { createModel } from '@/adapters'
@@ -51,7 +50,6 @@ export async function generateSummary(options: SummaryGeneratorOptions): Promise
     return { success: true, summary: cleanedSummary }
   } catch (e: unknown) {
     if (!(e instanceof ApiError || e instanceof NetworkError)) {
-      Sentry.captureException(e)
     }
 
     return {
@@ -162,7 +160,6 @@ export async function generateSummaryWithStream(options: StreamingSummaryOptions
     return { success: true, summary: cleanedSummary }
   } catch (e: unknown) {
     if (!(e instanceof ApiError || e instanceof NetworkError)) {
-      Sentry.captureException(e)
     }
 
     return {

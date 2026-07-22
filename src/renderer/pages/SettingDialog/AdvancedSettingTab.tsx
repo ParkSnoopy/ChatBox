@@ -330,28 +330,6 @@ export function AnalyticsSetting() {
           )}
         </p>
       </div>
-      <div className="my-2">
-        <AllowReportingAndTrackingCheckbox />
-      </div>
     </Box>
-  )
-}
-
-export function AllowReportingAndTrackingCheckbox(props: { className?: string }) {
-  const { t } = useTranslation()
-  const allowReportingAndTracking = useSettingsStore((state) => state.allowReportingAndTracking)
-  return (
-    <span className={props.className}>
-      <input
-        type="checkbox"
-        checked={allowReportingAndTracking}
-        onChange={(e) =>
-          settingsStore.setState({
-            allowReportingAndTracking: e.target.checked,
-          })
-        }
-      />
-      {t('Enable optional anonymous reporting of crash and event data')}
-    </span>
   )
 }

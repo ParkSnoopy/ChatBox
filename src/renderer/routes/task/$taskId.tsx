@@ -32,8 +32,6 @@ import { useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { trackJkClickEvent } from '@/analytics/jk'
-import { JK_EVENTS, JK_PAGE_NAMES } from '@/analytics/jk-events'
 import Divider from '@/components/common/Divider'
 import { ScalableIcon } from '@/components/common/ScalableIcon'
 import TokenCountMenu from '@/components/InputBox/TokenCountMenu'
@@ -249,22 +247,10 @@ function ToolCallItem({ tc }: { tc: ToolCallInfo }) {
   )
 }
 
-function TaskMessageBubble({ message, sessionName }: { message: Message; sessionName?: string }) {
+function TaskMessageBubble({ message }: { message: Message }) {
   const { t } = useTranslation()
   const isUser = message.role === 'user'
   const hasContent = message.contentParts.length > 0
-  const onCodeCopy = useCallback(() => {
-    trackJkClickEvent(JK_EVENTS.COPY_CODE_CLICK, {
-      pageName: JK_PAGE_NAMES.TASK_PAGE,
-      content: sessionName,
-    })
-  }, [sessionName])
-  const onPreviewWebpage = useCallback(() => {
-    trackJkClickEvent(JK_EVENTS.PREVIEW_WEBPAGE_CLICK, {
-      pageName: JK_PAGE_NAMES.TASK_PAGE,
-      content: sessionName,
-    })
-  }, [sessionName])
 
   return (
     <Flex justify={isUser ? 'flex-end' : 'flex-start'} w="100%">
@@ -315,13 +301,7 @@ function TaskMessageBubble({ message, sessionName }: { message: Message; session
                 const text = (part as { type: 'text'; text: string }).text
                 if (!text) return null
                 return (
-                  <Markdown
-                    key={i}
-                    uniqueId={`${message.id}-${i}`}
-                    generating={message.generating}
-                    onCodeCopy={onCodeCopy}
-                    onPreviewWebpage={onPreviewWebpage}
-                  >
+                  <Markdown key={i} uniqueId={`${message.id}-${i}`} generating={message.generating}>
                     {text}
                   </Markdown>
                 )
@@ -557,7 +537,7 @@ function TaskChat({ session }: { session: NonNullable<ReturnType<typeof useTaskS
               </Center>
             )}
             {session.messages.map((msg) => (
-              <TaskMessageBubble key={msg.id} message={msg} sessionName={session.name} />
+              <TaskMessageBubble key={msg.id} message={msg} />
             ))}
           </Stack>
         </ScrollArea>

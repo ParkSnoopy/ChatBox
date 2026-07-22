@@ -1,20 +1,19 @@
 import NiceModal from '@ebay/nice-modal-react'
-import { Stack, Box, Button } from '@mantine/core'
+import { Box, Button, Stack } from '@mantine/core'
 import type { Message, ModelProvider } from '@shared/types'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
-import { JK_PAGE_NAMES } from '@/analytics/jk-events'
-import { ChatboxWelcomeCard } from '@/components/common/ChatboxWelcomeCard'
 import MessageList, { type MessageListRef } from '@/components/chat/MessageList'
+import { ChatboxWelcomeCard } from '@/components/common/ChatboxWelcomeCard'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import InputBox from '@/components/InputBox/InputBox'
 import Header from '@/components/layout/Header'
 import Page from '@/components/layout/Page'
+import ThreadHistoryDrawer from '@/components/session/ThreadHistoryDrawer'
 import { useProviders } from '@/hooks/useProviders'
 import { defaultSessionsForCN, defaultSessionsForEN } from '@/packages/initial_data'
-import ThreadHistoryDrawer from '@/components/session/ThreadHistoryDrawer'
 import * as remote from '@/packages/remote'
 import { useAuthInfoStore } from '@/stores/authInfoStore'
 import { updateSession as updateSessionStore, useSession } from '@/stores/chatStore'
@@ -204,11 +203,7 @@ function RouteComponent() {
           // bottom: '100%' — positioned right above the parent box's top edge (like a tooltip anchoring upward)
           <Box className="pointer-events-none absolute left-0 right-0 z-10" style={{ bottom: '100%' }} px="sm" mb="sm">
             <Box className={widthFull ? 'w-full' : 'max-w-4xl mx-auto'}>
-              <ChatboxWelcomeCard
-                mode={welcomeCardMode}
-                pageName={JK_PAGE_NAMES.CHAT_PAGE}
-                className="pointer-events-auto w-full"
-              />
+              <ChatboxWelcomeCard mode={welcomeCardMode} className="pointer-events-auto w-full" />
             </Box>
           </Box>
         )}

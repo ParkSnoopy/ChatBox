@@ -5,8 +5,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { trackJkClickEvent } from '@/analytics/jk'
-import { JK_EVENTS, JK_PAGE_NAMES } from '@/analytics/jk-events'
 import { cancelConfetti, confetti } from '@/components/Confetti'
 import { buildChatboxUrl } from '@/packages/remote'
 import platform from '@/platform'
@@ -165,9 +163,11 @@ export function useGuideSession(): UseGuideSessionReturn {
 
     if (enterCompleted) {
       // User already has valid config, show completion message
-      const configCompleteMsg = String(t(
-        "You've already completed the setup and can use Chatbox normally.\n\nIf you have any questions about Chatbox AI, feel free to ask me here."
-      ))
+      const configCompleteMsg = String(
+        t(
+          "You've already completed the setup and can use Chatbox normally.\n\nIf you have any questions about Chatbox AI, feel free to ask me here."
+        )
+      )
       setMessages([
         {
           id: generateMessageId(),
@@ -415,11 +415,6 @@ Chatbox is an **all-in-one AI chat client** that supports 30+ mainstream models 
   const selectUserType = useCallback(
     async (type: UserType) => {
       setUserTypeSelected(type)
-
-      trackJkClickEvent(JK_EVENTS.ONBOARDING_CHOICE_CLICK, {
-        pageName: JK_PAGE_NAMES.HELP_PAGE,
-        content: type === 'novice' ? 'new_user' : 'skip_guide',
-      })
 
       // Add user selection as a message (instant)
       const userContent = type === 'novice' ? t("I'm new to this") : t('Skip guide')

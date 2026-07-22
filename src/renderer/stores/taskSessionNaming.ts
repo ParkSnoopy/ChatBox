@@ -1,4 +1,3 @@
-import * as Sentry from '@sentry/react'
 import { ApiError, NetworkError } from '@shared/models/errors'
 import type { ModelProvider, TaskSession } from '@shared/types'
 import { createModel } from '@/adapters'
@@ -52,7 +51,6 @@ async function _generateTaskName(taskId: string) {
     queryClient.invalidateQueries({ queryKey: [TASK_SESSION_LIST_QUERY_KEY] })
   } catch (e: unknown) {
     if (!(e instanceof ApiError || e instanceof NetworkError)) {
-      Sentry.captureException(e)
     }
   }
 }

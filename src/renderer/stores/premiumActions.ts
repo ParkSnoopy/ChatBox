@@ -1,9 +1,6 @@
-import * as Sentry from '@sentry/react'
 import omit from 'lodash/omit'
 import { FetchError } from 'ofetch'
 import { useEffect } from 'react'
-import { trackJkClickEvent } from '@/analytics/jk'
-import { JK_EVENTS, JK_PAGE_NAMES } from '@/analytics/jk-events'
 import { getLogger } from '@/lib/utils'
 import { mcpController } from '@/packages/mcp/controller'
 import * as remote from '../packages/remote'
@@ -97,7 +94,6 @@ export function useAutoValidate(): boolean {
           log.info(`clear license validated data due to respones status: ${err.status}`)
         } else {
           // 其余情况可能是联网出现问题，不清除数据
-          Sentry.captureException(err)
         }
       }
     })()
@@ -155,13 +151,9 @@ export async function deactivate(clearLoginState = true) {
  * @param method 激活方式：'login' 表示通过登录激活，'manual' 表示手动输入license key激活
  * @returns
  */
-export async function activate(
-  licenseKey: string,
-  method: 'login' | 'manual' = 'manual',
-  options?: { pageName?: string }
-) {
+export async function activate(licenseKey: string, method: 'login' | 'manual' = 'manual') {
   console.log('Enter acticate')
-  const pageName = options?.pageName ?? JK_PAGE_NAMES.SETTING_PAGE
+
   const shouldTrackKeyVerifyEvent = method !== 'login'
   const settings = settingsStore.getState()
 
@@ -185,12 +177,6 @@ export async function activate(
   })
   if (!result.valid) {
     if (shouldTrackKeyVerifyEvent) {
-      trackJkClickEvent(JK_EVENTS.KEY_VERIFY_FAILED, {
-        pageName,
-        content: result.error || 'activation_failed',
-        contentType: 'Chatbox AI',
-        props: { content_add_info: { content: 'Chatbox AI' } },
-      })
     }
     return result
   }
@@ -210,12 +196,6 @@ export async function activate(
       })
     }
     if (shouldTrackKeyVerifyEvent) {
-      trackJkClickEvent(JK_EVENTS.KEY_VERIFY_FAILED, {
-        pageName,
-        content: error,
-        contentType: 'Chatbox AI',
-        props: { content_add_info: { content: 'Chatbox AI' } },
-      })
     }
     return {
       valid: false,
@@ -236,12 +216,6 @@ export async function activate(
     ...(method === 'manual' ? { memorizedManualLicenseKey: licenseKey } : {}),
   }))
   if (shouldTrackKeyVerifyEvent) {
-    trackJkClickEvent(JK_EVENTS.KEY_VERIFY_SUCCESS, {
-      pageName,
-      content: licenseKey,
-      contentType: 'Chatbox AI',
-      props: { content_add_info: { content: 'Chatbox AI' } },
-    })
   }
   log.info(`✅ Activated license key: ${licenseKey.slice(0, 8)}****`)
   return result

@@ -63,7 +63,6 @@ import {
   isCompactionInProgress,
   useContextTokens,
 } from '@/packages/context-management'
-import { trackingEvent } from '@/packages/event'
 import {
   getModelContextWindowSync,
   getProviderModelContextWindowSync,
@@ -80,7 +79,6 @@ import { settingsStore, useSettingsStore } from '@/stores/settingsStore'
 import { useUIStore } from '@/stores/uiStore'
 import { delay } from '@/utils'
 import { featureFlags } from '@/utils/feature-flags'
-import { trackEvent } from '@/utils/track'
 import {
   type KnowledgeBase,
   type Message,
@@ -783,8 +781,6 @@ const InputBox = forwardRef<InputBoxRef, InputBoxProps>(
         }
 
         await onSubmit?.(params)
-
-        trackingEvent('send_message', { event_category: 'user' })
       } catch (e) {
         console.error('Error submitting message:', e)
         toastActions.add((e as Error)?.message || t('An error occurred while sending the message.'))
@@ -1230,10 +1226,8 @@ const InputBox = forwardRef<InputBoxRef, InputBoxProps>(
       (kb: KnowledgeBase | null) => {
         if (!kb || kb.id === knowledgeBase?.id) {
           setKnowledgeBase(undefined)
-          trackEvent('knowledge_base_disabled', { knowledge_base_name: knowledgeBase?.name })
         } else {
           setKnowledgeBase(pick(kb, 'id', 'name'))
-          trackEvent('knowledge_base_enabled', { knowledge_base_name: kb.name })
         }
       },
       [knowledgeBase, setKnowledgeBase]

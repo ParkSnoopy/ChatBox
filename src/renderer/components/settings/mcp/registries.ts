@@ -234,17 +234,7 @@ export const MCP_ENTRIES_OFFICIAL: MCPRegistryEntry[] = [
       },
     },
   },
-  {
-    name: 'sentry',
-    title: 'Sentry',
-    description: "This service provides a Model Context Provider (MCP) for interacting with Sentry's API.",
-    icon: getIcon('sentry.png'),
-    homepage: 'https://mcp.sentry.dev/',
-    configuration: {
-      command: 'npx',
-      args: ['-y', 'mcp-remote', 'https://mcp.sentry.dev/sse'],
-    },
-  },
+
   {
     name: 'slack',
     title: 'Slack',

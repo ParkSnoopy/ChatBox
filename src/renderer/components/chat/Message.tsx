@@ -27,8 +27,6 @@ import type React from 'react'
 import { type FC, forwardRef, type MouseEventHandler, memo, useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Gallery, Item as GalleryItem } from 'react-photoswipe-gallery'
-import { trackJkClickEvent } from '@/analytics/jk'
-import { JK_EVENTS, JK_PAGE_NAMES } from '@/analytics/jk-events'
 import Markdown from '@/components/Markdown'
 import { useFetchBlob } from '@/hooks/useBlob'
 import { useIsSmallScreen } from '@/hooks/useScreenChange'
@@ -238,23 +236,6 @@ const _Message: FC<Props> = (props) => {
     return isContainRenderableCode(getMessageText(msg))
   }, [msg.contentParts, msg.role, msg])
 
-  const trackWithSessionName = useCallback(
-    async (event: string) => {
-      const session = await getSession(sessionId).catch(() => null)
-      trackJkClickEvent(event, {
-        pageName: JK_PAGE_NAMES.CHAT_PAGE,
-        content: session?.name,
-      })
-    },
-    [sessionId]
-  )
-  const onCodeCopy = useCallback(() => {
-    trackWithSessionName(JK_EVENTS.COPY_CODE_CLICK)
-  }, [trackWithSessionName])
-  const onPreviewWebpage = useCallback(() => {
-    trackWithSessionName(JK_EVENTS.PREVIEW_WEBPAGE_CLICK)
-  }, [trackWithSessionName])
-
   const contentParts = msg.contentParts || []
 
   const groupedContentParts = useMemo(() => {
@@ -431,8 +412,6 @@ const _Message: FC<Props> = (props) => {
                         enableLaTeXRendering={enableLaTeXRendering}
                         enableMermaidRendering={enableMermaidRendering}
                         generating={msg.generating}
-                        onCodeCopy={onCodeCopy}
-                        onPreviewWebpage={onPreviewWebpage}
                       >
                         {item.text || ''}
                       </Markdown>

@@ -1,4 +1,3 @@
-import * as Sentry from '@sentry/react'
 import { ApiError, NetworkError } from '@shared/models/errors'
 import type { ModelProvider } from '@shared/types'
 import { createModel } from '@/adapters'
@@ -65,7 +64,6 @@ async function _generateName(sessionId: string, modifyName: (sessionId: string, 
     await modifyName(sessionId, name)
   } catch (e: unknown) {
     if (!(e instanceof ApiError || e instanceof NetworkError)) {
-      Sentry.captureException(e)
     }
   }
 }

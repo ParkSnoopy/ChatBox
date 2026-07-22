@@ -2,7 +2,6 @@ import { Box, Button, Dialog, DialogActions, DialogContent, DialogContentText } 
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import Markdown from '@/components/Markdown'
-import { trackingEvent } from '@/packages/event'
 import platform from '@/platform'
 import { settingsStore } from '@/stores/settingsStore'
 import * as remote from '../packages/remote'
@@ -31,22 +30,15 @@ export default function RemoteDialogWindow() {
       if (dialog) {
         setOpen(true)
       }
-    } catch (e) {
-      console.error('Failed to check remote dialog:', e)
-    }
+    } catch {}
   }
   useEffect(() => {
-    checkRemoteDialog()
-    setInterval(checkRemoteDialog, 1000 * 60 * 60 * 24) // 对于常年不关机的用户，也要每天检查一次
+    void checkRemoteDialog()
+    const intervalId = setInterval(checkRemoteDialog, 1000 * 60 * 60 * 24) // 对于常年不关机的用户，也要每天检查一次
+    return () => clearInterval(intervalId)
   }, [])
-  // 打点上报
-  useEffect(() => {
-    if (open) {
-      trackingEvent('remote_dialog_window', { event_category: 'screen_view' })
-    }
-  }, [open])
 
-  const onClose = (event?: any, reason?: 'backdropClick' | 'escapeKeyDown') => {
+  const onClose = (_event?: unknown, reason?: 'backdropClick' | 'escapeKeyDown') => {
     if (reason === 'backdropClick') {
       return
     }
@@ -59,8 +51,10 @@ export default function RemoteDialogWindow() {
         <DialogContentText>
           <Markdown>{dialogConfig?.markdown || ''}</Markdown>
           <Box>
-            {dialogConfig?.buttons.map((button, index) => (
-              <Button onClick={() => platform.openLink(button.url)}>{button.label}</Button>
+            {dialogConfig?.buttons.map((button) => (
+              <Button key={`${button.label}:${button.url}`} onClick={() => platform.openLink(button.url)}>
+                {button.label}
+              </Button>
             ))}
           </Box>
         </DialogContentText>

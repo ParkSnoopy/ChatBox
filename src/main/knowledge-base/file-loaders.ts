@@ -8,7 +8,6 @@ import {
 import { ChatboxAIAPIError } from '../../shared/models/errors'
 import { rerank } from '../../shared/models/rerank'
 import type { DocumentParserConfig } from '../../shared/types/settings'
-import { sentry } from '../adapters/sentry'
 import { getLogger } from '../util'
 import { checkProcessingTimeouts, getDatabase, getVectorStore } from './db'
 import { getEmbeddingProvider, getRerankProvider } from './model-providers'
@@ -268,19 +267,6 @@ export async function processFileWithMastra(
       operation = 'image_ocr_processing'
     }
 
-    // Report processing failures to Sentry with unified context
-    sentry.withScope((scope) => {
-      scope.setTag('component', 'knowledge-base-file')
-      scope.setTag('operation', operation)
-      scope.setExtra('fileId', fileMeta.fileId)
-      scope.setExtra('filename', fileMeta.filename)
-      scope.setExtra('mimeType', fileMeta.mimeType)
-      scope.setExtra('kbId', kbId)
-      scope.setExtra('duration', duration)
-      scope.setExtra('filePath', filePath)
-      sentry.captureException(error)
-    })
-
     throw error
   }
 }
@@ -358,24 +344,10 @@ async function processPendingFiles() {
         })
 
         // Report individual file processing failures
-        sentry.withScope((scope) => {
-          scope.setTag('component', 'knowledge-base-file')
-          scope.setTag('operation', 'individual_file_processing')
-          scope.setExtra('fileId', file.id)
-          scope.setExtra('filename', file.filename)
-          scope.setExtra('kbId', file.kb_id)
-          scope.setExtra('parserType', effectiveParserConfig.type)
-          sentry.captureException(err)
-        })
       }
     }
   } catch (error: unknown) {
     log.error('[FILE] Failed to process pending files:', error)
-    sentry.withScope((scope) => {
-      scope.setTag('component', 'knowledge-base-file')
-      scope.setTag('operation', 'process_pending_files')
-      sentry.captureException(error)
-    })
   }
 }
 
@@ -388,11 +360,6 @@ export async function startWorkerLoop() {
       await processPendingFiles()
     } catch (e: unknown) {
       log.error('[FILE] Worker loop error:', e)
-      sentry.withScope((scope) => {
-        scope.setTag('component', 'knowledge-base-file')
-        scope.setTag('operation', 'worker_loop')
-        sentry.captureException(e)
-      })
 
       // Wait before retrying to prevent rapid error loops
       await setTimeout(10000) // 10 seconds
@@ -438,13 +405,6 @@ export async function searchKnowledgeBase(kbId: number, query: string) {
       }))
     } catch (e) {
       log.error(`[FILE] Failed to rerank: kbId=${kbId}, query=${query}`, e)
-      sentry.withScope((scope) => {
-        scope.setTag('component', 'knowledge-base-file')
-        scope.setTag('operation', 'rerank')
-        scope.setExtra('kbId', kbId)
-        scope.setExtra('query', query)
-        sentry.captureException(e)
-      })
       return results.map((r) => ({
         id: r.id,
         score: r.score,
@@ -453,14 +413,6 @@ export async function searchKnowledgeBase(kbId: number, query: string) {
     }
   } catch (e) {
     log.error(`[FILE] Failed to search: kbId=${kbId}, query=${query}`, e)
-
-    sentry.withScope((scope) => {
-      scope.setTag('component', 'knowledge-base-file')
-      scope.setTag('operation', 'search_knowledge_base')
-      scope.setExtra('kbId', kbId)
-      scope.setExtra('query', query)
-      sentry.captureException(e)
-    })
 
     throw new Error(`Failed to search knowledge base (id: ${kbId}). Please try again later.`)
   }
@@ -524,13 +476,6 @@ export async function readChunks(kbId: number, chunks: { fileId: number; chunkIn
     return results
   } catch (sqlErr: any) {
     log.error(`[FILE] Single SQL query failed:`, sqlErr)
-    sentry.withScope((scope) => {
-      scope.setTag('component', 'knowledge-base-file')
-      scope.setTag('operation', 'read_chunks')
-      scope.setExtra('kbId', kbId)
-      scope.setExtra('chunkCount', chunks.length)
-      sentry.captureException(sqlErr)
-    })
     throw sqlErr
   }
 }

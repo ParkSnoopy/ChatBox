@@ -65,9 +65,6 @@ export interface Platform extends Storage {
 
   // 追踪
 
-  initTracking(): void
-  trackingEvent(name: string, params: { [key: string]: string }): void
-
   // 通知
   shouldShowAboutDialogWhenStartUp(): Promise<boolean>
 

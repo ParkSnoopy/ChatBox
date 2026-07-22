@@ -42,7 +42,6 @@ import SliderWithInput from '@/components/common/SliderWithInput'
 import { handleImageInputAndSave, ImageInStorage } from '@/components/Image'
 import ImageStyleSelect from '@/components/ImageStyleSelect'
 import { useIsSmallScreen } from '@/hooks/useScreenChange'
-import { trackingEvent } from '@/packages/event'
 import storage from '@/storage'
 import { StorageKeyGenerator } from '@/storage/StoreStorage'
 import { updateSession } from '@/stores/chatStore'
@@ -94,7 +93,6 @@ const SessionSettingsModal = NiceModal.create(
 
     useEffect(() => {
       if (session) {
-        trackingEvent('chat_config_window', { event_category: 'screen_view' })
       }
     }, [session])
 

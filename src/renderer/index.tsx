@@ -1,7 +1,7 @@
 import { SplashScreen } from '@capacitor/splash-screen'
 import '@mantine/core/styles.css'
 import '@mantine/spotlight/styles.css'
-import * as Sentry from '@sentry/react'
+
 import { RouterProvider } from '@tanstack/react-router'
 import { useAtomValue } from 'jotai'
 import 'photoswipe/dist/photoswipe.css'
@@ -25,20 +25,8 @@ const log = getLogger('index')
 // 按需加载 polyfill
 import './setup/load_polyfill'
 
-// Sentry 初始化
-import './setup/sentry_init'
-
 // 全局错误处理
 import './setup/global_error_handler'
-
-// GA4 初始化
-import './setup/ga_init'
-
-// Plausible 初始化
-import './setup/plausible_init'
-
-// jk analytics 初始化
-import './setup/jk_analytics_init'
 
 // 引入保护代码
 import './setup/protect'
@@ -74,7 +62,6 @@ async function initializeApp() {
     log.info('migrate done')
   } catch (e) {
     log.error('migrate error', e)
-    Sentry.captureException(e as Error)
   }
 
   // 最后执行 storage 清理，清理不 block 进入UI
@@ -138,7 +125,7 @@ const tid = setTimeout(() => {
 initializeApp()
   .catch((e) => {
     // 初始化中的各个步骤已经捕获了错误，这里防止未来添加未捕获的逻辑
-    Sentry.captureException(e)
+
     log.error('initializeApp error', e)
   })
   .finally(async () => {

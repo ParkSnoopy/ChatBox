@@ -322,12 +322,6 @@ vi.mock('@/platform/web_platform', () => ({
   default: vi.fn(),
 }))
 
-vi.mock('@sentry/react', () => ({
-  getCurrentScope: () => ({
-    setTag: vi.fn(),
-  }),
-}))
-
 vi.mock('jotai', () => ({
   getDefaultStore: vi.fn(() => ({
     set: vi.fn(),

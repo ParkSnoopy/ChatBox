@@ -5,7 +5,6 @@
  * It supports both the default tiktoken-based tokenizer and DeepSeek-specific tokenization.
  */
 
-import * as Sentry from '@sentry/react'
 import { Tiktoken } from 'js-tiktoken/lite'
 // @ts-ignore
 import cl100k_base from 'js-tiktoken/ranks/cl100k_base'
@@ -145,7 +144,6 @@ export function estimateTokens(str: string, model?: TokenModel): number {
     const tokens = encoding.encode(str)
     return tokens.length
   } catch (e) {
-    Sentry.captureException(e)
     return 0
   }
 }

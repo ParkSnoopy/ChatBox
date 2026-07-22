@@ -32,7 +32,7 @@ export function countWord(data: string): number {
     }
     return count
   } catch (e) {
-    // 在共享层不使用 Sentry，简单返回 -1 表示错误
+    // Return -1 when counting fails.
     return -1
   }
 }

@@ -26,14 +26,13 @@ import useNeedRoomForMacWinControls from './hooks/useNeedRoomForWinControls'
 import { useIsSmallScreen, useSidebarWidth } from './hooks/useScreenChange'
 import useVersion from './hooks/useVersion'
 import { navigateToSettings } from './modals/Settings'
-import { trackingEvent } from './packages/event'
 import platform from './platform'
-import { featureFlags } from './utils/feature-flags'
 import icon from './static/icon.png'
 import { settingsStore, useLanguage } from './stores/settingsStore'
 import { taskSessionStore } from './stores/taskSessionStore'
 import { useUIStore } from './stores/uiStore'
 import { installUpdate, useUpdateStore } from './stores/updateStore'
+import { featureFlags } from './utils/feature-flags'
 import { CHATBOX_BUILD_PLATFORM, CHATBOX_BUILD_TARGET } from './variables'
 
 export default function Sidebar() {
@@ -68,7 +67,6 @@ export default function Sidebar() {
     if (isSmallScreen) {
       setShowSidebar(false)
     }
-    trackingEvent('create_new_conversation', { event_category: 'user' })
   }, [navigate, setShowSidebar, isSmallScreen])
 
   const handleCreateNewPictureSession = useCallback(() => {
@@ -76,7 +74,6 @@ export default function Sidebar() {
     if (isSmallScreen) {
       setShowSidebar(false)
     }
-    trackingEvent('open_image_creator', { event_category: 'user' })
   }, [isSmallScreen, setShowSidebar, navigate])
 
   const handleCreateNewTask = useCallback(() => {
@@ -85,7 +82,6 @@ export default function Sidebar() {
     if (isSmallScreen) {
       setShowSidebar(false)
     }
-    trackingEvent('create_new_task', { event_category: 'user' })
   }, [isSmallScreen, setShowSidebar, navigate])
 
   const handleResizeStart = useCallback(
@@ -412,13 +408,11 @@ function SidebarUpdateBannerInner() {
 
 /**
  * About NavLink with update dot indicator.
- * Desktop: shows dot when electron-updater detects update (downloaded/available).
- * Mobile: shows dot when remote API says needCheckUpdate.
+ * Shows a dot when electron-updater has downloaded an update.
  */
 function useShowUpdateDot(versionHook: ReturnType<typeof useVersion>) {
   const updateStatus = useUpdateStore((s) => s.status)
-  const isMobile = CHATBOX_BUILD_TARGET === 'mobile_app'
-  return isMobile ? versionHook.needCheckUpdate : updateStatus === 'downloaded'
+  return updateStatus === 'downloaded'
 }
 
 function AboutNavLink({

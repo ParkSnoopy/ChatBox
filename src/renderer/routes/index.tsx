@@ -9,7 +9,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { v4 as uuidv4 } from 'uuid'
 import { z } from 'zod'
-import { JK_PAGE_NAMES } from '@/analytics/jk-events'
 import { ChatboxWelcomeCard } from '@/components/common/ChatboxWelcomeCard'
 import { MessageLayoutSelector } from '@/components/common/MessageLayoutPreview'
 import { ScalableIcon } from '@/components/common/ScalableIcon'
@@ -292,7 +291,6 @@ function Index() {
           <Box px="sm">
             <ChatboxWelcomeCard
               mode={welcomeCardMode}
-              pageName={JK_PAGE_NAMES.CHAT_PAGE}
               className={clsx('mb-md', widthFull ? 'w-full' : 'w-full max-w-4xl mx-auto')}
             />
           </Box>
