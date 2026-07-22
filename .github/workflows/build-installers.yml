@@ -59,6 +59,7 @@ jobs:
         run: |
           pnpm exec cap add android
           pnpm exec cap sync android
+          node script/configure-android-release.mjs
 
       - name: Verify Android app ID
         run: |
@@ -93,21 +94,30 @@ jobs:
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > release/artifacts/android-release.keystore
           APKSIGNER="$(compgen -G "$ANDROID_HOME/build-tools/*/apksigner" | sort -V | tail -n 1)"
           test -n "$APKSIGNER"
-          "$APKSIGNER" sign \
-            --ks release/artifacts/android-release.keystore \
-            --ks-key-alias "$ANDROID_KEY_ALIAS" \
-            --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
-            --key-pass env:ANDROID_KEY_PASSWORD \
-            --out release/artifacts/Chatbox-Android-release.apk \
-            android/app/build/outputs/apk/release/app-release-unsigned.apk
-          "$APKSIGNER" verify --verbose release/artifacts/Chatbox-Android-release.apk
+          APP_VERSION="$(node -p "require('./release/app/package.json').version")"
+          while read -r abi target_triple; do
+            unsigned_apk="android/app/build/outputs/apk/release/app-${abi}-release-unsigned.apk"
+            signed_apk="release/artifacts/v${APP_VERSION}-${target_triple}.apk"
+            test -f "$unsigned_apk"
+            "$APKSIGNER" sign \
+              --ks release/artifacts/android-release.keystore \
+              --ks-key-alias "$ANDROID_KEY_ALIAS" \
+              --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+              --key-pass env:ANDROID_KEY_PASSWORD \
+              --out "$signed_apk" \
+              "$unsigned_apk"
+            "$APKSIGNER" verify --verbose "$signed_apk"
+          done <<'TARGETS'
+          armeabi-v7a armv7a-linux-androideabi
+          arm64-v8a aarch64-linux-android
+          TARGETS
           rm release/artifacts/android-release.keystore
 
-      - name: Upload Android APK
-        uses: actions/upload-artifact@v4
+      - name: Upload Android APKs
+        uses: actions/upload-artifact@v7
         with:
-          name: Chatbox-Android-APK
-          path: release/artifacts/Chatbox-Android-release.apk
+          name: Chatbox-Android-APKs
+          path: release/artifacts/v*.apk
           if-no-files-found: error
           retention-days: 14
 
@@ -143,11 +153,21 @@ jobs:
       - name: Build unsigned Windows installer
         run: pnpm exec electron-builder build --publish never --win nsis --x64
 
-      - name: Upload Windows installer
-        uses: actions/upload-artifact@v4
+      - name: Apply Windows target-triple filename
+        shell: pwsh
+        run: |
+          $version = node -p "require('./release/app/package.json').version"
+          $archives = @(Get-ChildItem -Path release/build -Filter *.zip)
+          if ($archives.Count -ne 1) {
+            throw "Expected one Windows ZIP, found $($archives.Count)"
+          }
+          Move-Item -LiteralPath $archives[0].FullName -Destination "release/build/v${version}-x86_64-pc-windows-msvc.zip"
+
+      - name: Upload Windows portable ZIP
+        uses: actions/upload-artifact@v7
         with:
-          name: Chatbox-Windows-x64
-          path: release/build/*.exe
+          name: Chatbox-Windows-x64-Portable
+          path: release/build/v*-x86_64-pc-windows-msvc.zip
           if-no-files-found: error
           retention-days: 14
 
@@ -216,7 +236,6 @@ jobs:
       - name: Download build artifacts
         uses: actions/download-artifact@v8
         with:
-          pattern: Chatbox-*
           path: release-assets
           merge-multiple: true
 
@@ -256,6 +275,40 @@ jobs:
                   sha: context.sha,
                 })
               }
+            }
+
+      - name: Remove existing dated release assets
+        uses: actions/github-script@v9
+        env:
+          RELEASE_TAG: rolling-${{ steps.release-date.outputs.date }}
+        with:
+          script: |
+            const owner = context.repo.owner
+            const repo = context.repo.repo
+            let release
+
+            try {
+              release = await github.rest.repos.getReleaseByTag({
+                owner,
+                repo,
+                tag: process.env.RELEASE_TAG,
+              })
+            } catch (error) {
+              if (error.status !== 404) throw error
+            }
+
+            if (release) {
+              const assets = await github.paginate(github.rest.repos.listReleaseAssets, {
+                owner,
+                repo,
+                release_id: release.data.id,
+                per_page: 100,
+              })
+              await Promise.all(
+                assets.map(({ id: asset_id }) =>
+                  github.rest.repos.deleteReleaseAsset({ owner, repo, asset_id })
+                )
+              )
             }
 
       - name: Create or update dated release

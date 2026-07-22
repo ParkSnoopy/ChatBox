@@ -6,9 +6,9 @@ All notable changes to the Community Edition fork are documented here.
 
 ### Changed
 
-- Added a GitHub Actions installer workflow for a signed Android release APK, Windows x64 NSIS, and Linux x86_64 AppImage.
-- Added dated `rolling-YYYYMMDD` GitHub Release publishing with a moving `latest` tag, a versioned Linux AppImage, no generated Linux updater metadata, and one Full Changelog comparison from the current version tag.
-- Added the Capacitor configuration needed to generate the Android project in CI.
+- Added a GitHub Actions installer workflow for signed Android ARM APKs, a Windows x64 portable ZIP, and a Linux x86_64 AppImage with standardized `v<version>-<target-triple>.<extension>` release names.
+- Added dated `rolling-YYYYMMDD` GitHub Release publishing with a moving `latest` tag, no generated Linux updater metadata, and one Full Changelog comparison from the current version tag.
+
 - Standardized the Electron and Android application ID on `com.chatbox.app` and added a CI assertion for the generated Android package.
 - Aligned the root and packaged-app npm metadata on `com.chatbox.app` while keeping the display name `Chatbox`.
 - Removed the missing custom Windows signing hook so unsigned CI packaging is deterministic.
