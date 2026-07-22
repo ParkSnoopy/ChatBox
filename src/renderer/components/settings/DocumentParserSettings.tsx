@@ -12,18 +12,15 @@ const ALL_PARSER_OPTIONS: {
   desktopOnly?: boolean
   mobileWebOnly?: boolean
 }[] = [
-  { value: 'none', label: 'Text Only', mobileWebOnly: true }, // Basic text file support only (mobile/web only)
   { value: 'local', label: 'Local', desktopOnly: true }, // Only available on desktop
-  { value: 'chatbox-ai', label: 'Chatbox AI' },
   { value: 'mineru', label: 'MinerU', desktopOnly: true }, // Only available on desktop (requires IPC)
 ]
 
 const PARSER_DESCRIPTIONS: Record<DocumentParserType, string> = {
-  none: 'Only supports basic text files (.txt, .md, .json, code files, etc.). For PDF and Office files, please switch to Chatbox AI.',
+  none: 'Only supports basic text files (.txt, .md, .json, code files, etc.).',
   local:
     'Uses built-in document parsing feature, supports common file types. Free usage, no compute points will be consumed.',
-  'chatbox-ai':
-    'Cloud-based document parsing service, supports PDF, Office files, EPUB and many other file types. Consumes compute points.',
+
   mineru: 'Third-party cloud parsing service, supports PDF and most Office files. Requires API token.',
 }
 
@@ -38,6 +35,7 @@ export function DocumentParserSettings({ showTitle = true }: DocumentParserSetti
   const setSettings = useSettingsStore((state) => state.setSettings)
 
   const documentParser = extension?.documentParser
+  const fileHandlingMode = extension?.fileHandlingMode ?? 'parse'
   const mineruToken = documentParser?.mineru?.apiToken || ''
 
   const [testingConnection, setTestingConnection] = useState(false)
@@ -110,63 +108,95 @@ export function DocumentParserSettings({ showTitle = true }: DocumentParserSetti
 
       <AdaptiveSelect
         comboboxProps={{ withinPortal: true, withArrow: true }}
-        data={parserOptions.map((opt) => ({
-          value: opt.value,
-          label: t(opt.label),
-        }))}
-        value={currentParserType}
-        onChange={handleParserTypeChange}
-        label={t('Parser Type')}
+        data={[
+          { value: 'direct', label: t('Send files directly to the AI model') },
+          { value: 'parse', label: t('Parse files before sending') },
+        ]}
+        value={fileHandlingMode}
+        onChange={(value) => {
+          if (!value) return
+          setSettings({
+            extension: {
+              ...extension,
+              fileHandlingMode: value as 'direct' | 'parse',
+            },
+          })
+        }}
+        label={t('File Handling')}
         maw={320}
       />
 
       <Text size="xs" c="chatbox-gray">
-        {t(PARSER_DESCRIPTIONS[currentParserType])}
+        {t(
+          fileHandlingMode === 'direct'
+            ? 'Sends the original file to the selected model. The model and provider must support this file type.'
+            : 'Extracts document text with the selected parser before sending it to the model.'
+        )}
       </Text>
 
-      {currentParserType === 'mineru' && (
-        <Stack gap="xs">
-          <Text fw="600">{t('MinerU API Token')}</Text>
-          <Flex align="center" gap="xs">
-            <PasswordInput
-              flex={1}
-              maw={320}
-              value={mineruToken}
-              onChange={(e) => handleMineruTokenChange(e.currentTarget.value)}
-              error={connectionResult === false}
-            />
-            <Button
-              color="blue"
-              variant="light"
-              onClick={handleTestConnection}
-              loading={testingConnection}
-              disabled={!mineruToken.trim()}
-            >
-              {t('Check')}
-            </Button>
-          </Flex>
+      {fileHandlingMode === 'parse' && (
+        <>
+          <AdaptiveSelect
+            comboboxProps={{ withinPortal: true, withArrow: true }}
+            data={parserOptions.map((opt) => ({
+              value: opt.value,
+              label: t(opt.label),
+            }))}
+            value={currentParserType}
+            onChange={handleParserTypeChange}
+            label={t('Parser Type')}
+            maw={320}
+          />
 
-          {typeof connectionResult === 'boolean' ? (
-            connectionResult ? (
-              <Text size="xs" c="chatbox-success">
-                {t('Connection successful!')}
-              </Text>
-            ) : (
-              <Text size="xs" c="chatbox-error">
-                {t('API key invalid!')}
-              </Text>
-            )
-          ) : null}
-          <Button
-            variant="transparent"
-            size="compact-xs"
-            px={0}
-            className="self-start"
-            onClick={() => platform.openLink('https://mineru.net/apiManage')}
-          >
-            {t('Get API Token')}
-          </Button>
-        </Stack>
+          <Text size="xs" c="chatbox-gray">
+            {t(PARSER_DESCRIPTIONS[currentParserType])}
+          </Text>
+
+          {currentParserType === 'mineru' && (
+            <Stack gap="xs">
+              <Text fw="600">{t('MinerU API Token')}</Text>
+              <Flex align="center" gap="xs">
+                <PasswordInput
+                  flex={1}
+                  maw={320}
+                  value={mineruToken}
+                  onChange={(e) => handleMineruTokenChange(e.currentTarget.value)}
+                  error={connectionResult === false}
+                />
+                <Button
+                  color="blue"
+                  variant="light"
+                  onClick={handleTestConnection}
+                  loading={testingConnection}
+                  disabled={!mineruToken.trim()}
+                >
+                  {t('Check')}
+                </Button>
+              </Flex>
+
+              {typeof connectionResult === 'boolean' ? (
+                connectionResult ? (
+                  <Text size="xs" c="chatbox-success">
+                    {t('Connection successful!')}
+                  </Text>
+                ) : (
+                  <Text size="xs" c="chatbox-error">
+                    {t('API key invalid!')}
+                  </Text>
+                )
+              ) : null}
+              <Button
+                variant="transparent"
+                size="compact-xs"
+                px={0}
+                className="self-start"
+                onClick={() => platform.openLink('https://mineru.net/apiManage')}
+              >
+                {t('Get API Token')}
+              </Button>
+            </Stack>
+          )}
+        </>
       )}
     </Stack>
   )

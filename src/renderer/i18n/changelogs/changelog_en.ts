@@ -57,7 +57,7 @@ const changelog = `
 2. Default max context messages changed to unlimited
 3. AI SDK upgraded from v5 to v6
 4. Image generation refactored into a standalone tool page
-5. Chatbox AI settings moved from provider level to top-level settings for easier access
+
 6. Brand new conversational onboarding experience
 
 ## v1.18.4 - 2026.01.16
@@ -66,7 +66,7 @@ const changelog = `
 ## v1.18.3 - 2026.01.13
 1. Added model icon display in model selector
 2. Added search functionality for conversation list
-3. Auto-enable web search when using Chatbox AI
+
 4. Knowledge base file parsing now supports backend parsing as fallback
 5. Auto-focus message input when window gains focus
 6. Improved mobile UI experience in multiple areas
@@ -280,7 +280,7 @@ Thanks to @xiaoxiaowesley, @chaoliu719, @Jesse205, @trrahul for their contributi
 
 ### v1.12.0 - 2025.04.24
 
-1. Chatbox AI supports Gemini multimodal output
+
 2. Fixed issue where the web browsing switch was not synchronized when regenerating messages
 3. Improved desktop UI, removing native titlebar
 4. Optimized mobile storage performance
@@ -419,7 +419,7 @@ Thanks to @xiaoxiaowesley, @chaoliu719, @Jesse205, @trrahul for their contributi
 
 ### v1.8.0 - 2024.12.22
 
-1. Introduced Web Browsing capability. Chatbox AI Models and Gemini 2.0 flash(API) can now be enabled to access real-time internet information, providing responses with cited sources
+
 2. Added first-token latency display for message generation, toggleable in settings
 3. Enhanced image preprocessing capabilities. You can now send images in more formats (e.g., svg, gif) - Chatbox automatically converts them to model-compatible formats and adjusts dimensions to meet model requirements
 4. Double-click thread title to quickly access the thread list
@@ -494,7 +494,7 @@ Thanks to @xiaoxiaowesley, @chaoliu719, @Jesse205, @trrahul for their contributi
 
 ### v1.4.1 - 2024.09.04
 
-1. Chatbox AI service users can now choose from a wider range of models
+
 2. Added Arabic language support (العربية)
 3. Improved LaTeX styling
 4. Fixed a rare issue that could cause data loss
@@ -546,7 +546,7 @@ Thanks to @xiaoxiaowesley, @chaoliu719, @Jesse205, @trrahul for their contributi
 
 ### v1.3.11 - 2024.05.26
 
-1. Chatbox AI 3.5 now supports sending images.
+
 2. Enhanced the interaction experience of the partner list.
 3. Improved code block color scheme in night mode.
 
@@ -765,7 +765,7 @@ Thanks to @xiaoxiaowesley, @chaoliu719, @Jesse205, @trrahul for their contributi
 
 ### v0.5.0
 
-- Built-in AI service "Chatbox AI" - ready to use out of the box with fast, hassle-free setup.
+
 - Fixed the issue where the night theme would not work after restarting
 - Fix the issue of being unable to switch sessions while generating answers
 - Fixed lag issues when editing messages

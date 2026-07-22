@@ -11,12 +11,11 @@ import { Trans, useTranslation } from 'react-i18next'
 import { ChatboxAIErrorMessage } from '@/components/common/ChatboxAIErrorMessage'
 import { useCopied } from '@/hooks/useCopied'
 import { navigateToSettings } from '@/modals/Settings'
-import { buildChatboxUrl } from '@/packages/remote'
+
 import { translateTexts } from '@/packages/translation'
 
 import * as settingActions from '@/stores/settingActions'
 import { useLanguage } from '@/stores/settingsStore'
-import LinkTargetBlank from '../common/Link'
 
 const MAX_CHARS = 200
 const MAX_LINES = 3
@@ -295,20 +294,7 @@ export default function MessageErrTips(props: { msg: Message; onRetry?: () => vo
     onlyShowTips = true
     tips.push(<ChatboxAIErrorMessage errorCode={msg.errorCode} model={msg.model} />)
   } else {
-    tips.push(
-      <Trans
-        i18nKey="unknown error tips"
-        components={[
-          <a
-            key="a"
-            href={buildChatboxUrl(
-              `/redirect_app/faqs/${settingActions.getLanguage()}?utm_source=app&utm_content=msg_error_unknown`
-            )}
-            target="_blank"
-          ></a>,
-        ]}
-      />
-    )
+    tips.push(<>{t('unknown error tips')}</>)
   }
   return (
     <div

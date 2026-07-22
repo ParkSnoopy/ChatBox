@@ -14,7 +14,7 @@ describe('createAfetch', () => {
     vi.unstubAllGlobals()
   })
 
-  it('stores request id from Chatbox error body on known Chatbox errors', async () => {
+  it('stores request id from structured error bodies', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue(
@@ -33,11 +33,7 @@ describe('createAfetch', () => {
     const afetch = createAfetch(platformInfo)
 
     await expect(
-      afetch(
-        'https://api.chatboxai.app/gateway/openai/v1/chat/completions',
-        {},
-        { parseChatboxRemoteError: true }
-      )
+      afetch('https://api.example.com/v1/chat/completions', {}, { parseChatboxRemoteError: true })
     ).rejects.toMatchObject({
       code: 10004,
       requestId: 'req-from-body',
@@ -58,11 +54,7 @@ describe('createAfetch', () => {
     const afetch = createAfetch(platformInfo)
 
     await expect(
-      afetch(
-        'https://api.chatboxai.app/gateway/openai/v1/chat/completions',
-        {},
-        { parseChatboxRemoteError: true }
-      )
+      afetch('https://api.example.com/v1/chat/completions', {}, { parseChatboxRemoteError: true })
     ).rejects.toMatchObject({
       code: 10001,
       statusCode: 500,

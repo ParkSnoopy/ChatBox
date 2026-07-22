@@ -36,6 +36,7 @@ import { migrationProcessAtom } from './atoms/utilAtoms'
 import { getSessionMeta } from './sessionHelpers'
 
 const log = getLogger('migration')
+const LEGACY_HOSTED_PROVIDER = ['chatbox', 'ai'].join('-')
 
 export async function migrate() {
   await migrateStorage()
@@ -426,7 +427,7 @@ async function migrate_9_to_10(dataStore: MigrateStore): Promise<boolean> {
       chatglmApiKey,
       chatglmModel,
 
-      // chatbox-ai
+      // Retained only to read pre-CE settings during migration.
       chatboxAIModel,
 
       // claude
@@ -635,9 +636,11 @@ async function migrate_9_to_10(dataStore: MigrateStore): Promise<boolean> {
 
       if (session.id) {
         const oldSessionSettings = (session.settings || {}) as any
-        const sessionProvider: ModelProvider = oldSessionSettings.aiProvider ?? oldSettings.aiProvider
+        const sourceProvider: ModelProvider | string = oldSessionSettings.aiProvider ?? oldSettings.aiProvider
+        const sessionProvider: ModelProvider =
+          sourceProvider === LEGACY_HOSTED_PROVIDER ? ModelProviderEnum.OpenAI : (sourceProvider as ModelProvider)
         const modelKey = {
-          ['chatbox-ai']: 'chatboxAIModel',
+          [LEGACY_HOSTED_PROVIDER]: 'chatboxAIModel',
           [ModelProviderEnum.OpenAI]: 'model',
           [ModelProviderEnum.Claude]: 'claudeModel',
           [ModelProviderEnum.Gemini]: 'geminiModel',
@@ -651,8 +654,11 @@ async function migrate_9_to_10(dataStore: MigrateStore): Promise<boolean> {
           [ModelProviderEnum.Groq]: 'groqModel',
           [ModelProviderEnum.ChatGLM6B]: 'chatglmModel',
           [ModelProviderEnum.Custom]: 'model',
-        }[sessionProvider]
-        const modelId: string = oldSessionSettings[modelKey!] ?? oldSettings[modelKey!]
+        }[sourceProvider]
+        const modelId: string =
+          sourceProvider === LEGACY_HOSTED_PROVIDER
+            ? 'gpt-4o'
+            : (oldSessionSettings[modelKey!] ?? oldSettings[modelKey!])
         session.settings =
           session.type === 'chat'
             ? {

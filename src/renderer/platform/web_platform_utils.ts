@@ -1,7 +1,7 @@
 import { isTextFilePath } from '@shared/file-extensions'
+import { Readability } from '@mozilla/readability'
 import { v4 as uuidv4 } from 'uuid'
 import platform from '@/platform'
-import * as remote from '../packages/remote'
 
 export async function parseTextFileLocally(file: File): Promise<{ text: string; isSupported: boolean }> {
   if (!isTextFilePath(file.name)) {
@@ -13,8 +13,14 @@ export async function parseTextFileLocally(file: File): Promise<{ text: string; 
 }
 
 export async function parseUrlContentFree(url: string) {
-  const result = await remote.parseUserLinkFree({ url })
+  const response = await fetch(url)
+  if (!response.ok) throw new Error(`Failed to fetch ${url}: HTTP ${response.status}`)
+  const documentString = await response.text()
+  const document = new DOMParser().parseFromString(documentString, 'text/html')
+  const result = new Readability(document).parse()
+  const text = result?.textContent.trim()
+  if (!text) throw new Error(`No readable content found at ${url}`)
   const key = `parseUrl-` + uuidv4()
-  await platform.setStoreBlob(key, result.text)
-  return { key, title: result.title }
+  await platform.setStoreBlob(key, text)
+  return { key, title: result?.title || new URL(url).hostname }
 }

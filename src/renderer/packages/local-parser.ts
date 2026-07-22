@@ -1,6 +1,5 @@
 import { v4 as uuidv4 } from 'uuid'
 import platform from '@/platform'
-import * as remote from './remote'
 
 export async function parseTextFile(file: File, options: { maxLength?: number } = {}) {
   let text = await file.text()
@@ -13,8 +12,5 @@ export async function parseTextFile(file: File, options: { maxLength?: number } 
 }
 
 export async function parseUrl(url: string) {
-  const result = await remote.parseUserLinkFree({ url })
-  const key = `parseUrl-` + uuidv4()
-  await platform.setStoreBlob(key, result.text)
-  return { key, title: result.title }
+  return platform.parseUrl(url)
 }

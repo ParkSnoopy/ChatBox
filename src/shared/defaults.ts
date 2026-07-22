@@ -85,9 +85,6 @@ export function settings(): Settings {
 
     defaultPrompt: getDefaultPrompt(),
 
-    hasExpiredLicense: false,
-    chatboxAIDesktopPromptDismissed: false,
-
     enableMarkdownRendering: true,
     enableLaTeXRendering: true,
     enableMermaidRendering: true,
@@ -122,8 +119,9 @@ export function settings(): Settings {
       optionSelect: 'enter', // 选项导航的快捷键
     },
     extension: {
+      fileHandlingMode: 'parse',
       webSearch: {
-        provider: 'build-in',
+        provider: 'duckduckgo',
         tavilyApiKey: '',
         bochaApiKey: '',
         queritApiKey: '',

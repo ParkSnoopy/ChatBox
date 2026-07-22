@@ -48,7 +48,7 @@ const ToolCallErrorDetails: FC<{ part: MessageToolCallPart }> = ({ part }) => {
   if (errorCode && ChatboxAIAPIError.getDetail(errorCode)) {
     return (
       <Text size="sm" c="chatbox-error" component="div">
-        <ChatboxAIErrorMessage errorCode={errorCode} trackingSource="msg_tool_error" />
+        <ChatboxAIErrorMessage errorCode={errorCode} />
       </Text>
     )
   }
@@ -268,9 +268,7 @@ export const WebSearchGroupUI: FC<{ parts: MessageToolCallPart[] }> = ({ parts }
   return (
     <Stack gap={4} mb={4}>
       <UnstyledButton
-        onClick={
-          resultCount > 0 || queries.length > 0 || hasError ? () => setExpanded((prev) => !prev) : undefined
-        }
+        onClick={resultCount > 0 || queries.length > 0 || hasError ? () => setExpanded((prev) => !prev) : undefined}
       >
         <Group
           gap={4}
@@ -332,11 +330,7 @@ export const WebSearchGroupUI: FC<{ parts: MessageToolCallPart[] }> = ({ parts }
         </div>
       )}
       {expanded && errorPart && (
-        <Box
-          ml={4}
-          pl="sm"
-          style={{ borderLeft: '1px solid var(--chatbox-tint-error)' }}
-        >
+        <Box ml={4} pl="sm" style={{ borderLeft: '1px solid var(--chatbox-tint-error)' }}>
           <ToolCallErrorDetails part={errorPart} />
         </Box>
       )}

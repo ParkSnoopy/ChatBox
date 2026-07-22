@@ -21,11 +21,13 @@ Vocabulary and concept map for the Chatbox (Community Edition) codebase. When th
 - `task session` / `task`: sandboxed multi-step agent runs, separate from chat sessions. Stores: `taskSessionStore.ts`, `taskSessionActions.ts`; types in `src/shared/types/task-session.ts`; main-side sandbox in `src/main/sandbox/`.
 - `compaction`: context-window compression — summarizing old messages to fit token limits. `compactionAtoms.ts`, `taskCompaction.ts`, `CompactionPoint` in session types; UI `CompactionStatus.tsx`.
 - `token estimation`: counting/estimating tokens per message for context management. `src/renderer/packages/token-estimation/`, `token.ts(x)`; results cached per message in `TokenCountMap` keyed by `TokenCacheKey` (`default`, `deepseek`, `default_preview`, `deepseek_preview`).
-- `web search` / `web browsing`: provider-agnostic search tool for chat, `src/renderer/packages/web-search/`; per-session flag read via `getSessionWebBrowsing`.
+- `web search` / `web browsing`: provider-agnostic search tools in `src/renderer/packages/web-search/`. DuckDuckGo is the built-in default; optional BYOK providers remain available. Page content is extracted locally through the platform `parseUrl` method.
+- `file handling mode`: `extension.fileHandlingMode` controls chat attachments. `parse` uses the bundled local parser before model submission; `direct` stores and sends the original file as a model file content part.
+- `document parser`: local parsing is the default on desktop. MinerU remains an optional user-configured parser for knowledge bases; there is no first-party cloud parser.
 - `artifact`: rendered code/document preview panel, `Artifact.tsx` + `ArtifactPreview.tsx` modal.
 - `settings store`: `settingsStore.ts` + `settingActions.ts` — global app settings (providers, display, shortcuts). Per-session overrides are `SessionSettings` on the session itself.
 - `migration`: store schema upgrades on app update. `src/renderer/stores/migration.ts` (renderer stores), `src/main/legacy-database-migration.ts` (must run before `app` init in main — import order matters, see top of `src/main/main.ts`).
-- `CE`: Community Edition. Package name `xyz.chatboxapp.ce`; premium/license features (Lemonsqueezy, Apple App Store) are gated behind feature flags in `src/renderer/utils/feature-flags.ts`.
+- `CE`: Community Edition. Package name `xyz.chatboxapp.ce`, desktop app ID `com.chatbox.app`. It is BYOK-only: there is no Chatbox account, license, purchase flow, premium gate, first-party model provider, or telemetry service.
 
 ## Project Concepts
 
@@ -45,3 +47,6 @@ Vocabulary and concept map for the Chatbox (Community Edition) codebase. When th
 - Message content is always `contentParts`; use shared helpers (`getMessageText`, `sequenceMessages`) instead of ad-hoc field access.
 - Adding a settings key requires a migration entry in `stores/migration.ts`.
 - Provider definitions are declarative data; adding a provider = new file in `src/shared/providers/definitions/` + registry wiring, not scattered conditionals.
+- No renderer or main-process feature may call Chatbox-hosted APIs, proxies, remote configuration, analytics, or crash-reporting endpoints.
+- Server-bound features must either use a user-configured provider or have a local implementation. Do not silently fall back to a hosted Chatbox service.
+- Artifact previews run from local sandboxed `srcDoc`; URL extraction uses Mozilla Readability locally; built-in web search uses DuckDuckGo directly.

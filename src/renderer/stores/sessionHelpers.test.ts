@@ -2,42 +2,39 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const {
   blobStore,
-  licenseState,
-  licenseActivationState,
 
   sessionRagCapabilityState,
   parserState,
+  fileHandlingState,
   mockParseFileLocally,
   mockGetSessionRagConfig,
-  mockUploadAndCreateUserFile,
+
   mockSetBlob,
   mockGetBlob,
   mockSetItem,
   mockGetItem,
 } = vi.hoisted(() => {
   const blobs = new Map<string, string>()
-  const license = { key: 'licensed-key' as string | undefined }
-  const licenseActivation = { method: 'manual' as 'login' | 'manual' | undefined }
 
   const sessionRagCapability = { enabled: true }
-  const parser = { type: 'local' as 'local' | 'chatbox-ai' | 'none' | 'mineru' }
+  const parser = { type: 'local' as 'local' | 'none' | 'mineru' }
+  const fileHandling = { mode: 'parse' as 'direct' | 'parse' }
 
   return {
     blobStore: blobs,
-    licenseState: license,
-    licenseActivationState: licenseActivation,
 
     sessionRagCapabilityState: sessionRagCapability,
     parserState: parser,
+    fileHandlingState: fileHandling,
     mockParseFileLocally: vi.fn(),
     mockGetSessionRagConfig: vi.fn(async () => ({
-      models: { embedding: 'chatbox-ai:text-embedding-3-small', rerank: 'chatbox-ai:rerank' },
+      models: { embedding: 'openai:text-embedding-3-small', rerank: 'openai:rerank' },
       capabilities: {
         session_attachment_embedding: sessionRagCapability.enabled,
         session_attachment_rerank: false,
       },
     })),
-    mockUploadAndCreateUserFile: vi.fn(),
+
     mockSetBlob: vi.fn(async (key: string, value: string) => {
       blobs.set(key, value)
     }),
@@ -63,23 +60,11 @@ vi.mock('@/storage', () => ({
   },
 }))
 
-vi.mock('@/packages/remote', () => ({
-  getSessionRagConfig: mockGetSessionRagConfig,
-  uploadAndCreateUserFile: mockUploadAndCreateUserFile,
-}))
-
-vi.mock('./settingActions', () => ({
-  getLicenseKey: () => licenseState.key,
-  isPro: () => Boolean(licenseState.key),
-}))
-
-
 vi.mock('./settingsStore', () => ({
   settingsStore: {
     getState: () => ({
-      licenseKey: licenseState.key,
-      licenseActivationMethod: licenseActivationState.method,
       extension: {
+        fileHandlingMode: fileHandlingState.mode,
         documentParser: { type: parserState.type },
       },
     }),
@@ -129,7 +114,7 @@ import {
   prepareFileAttachment,
   SESSION_ATTACHMENT_RAG_LARGE_ATTACHMENT_WARNING,
   SESSION_ATTACHMENT_RAG_MAX_PARSED_BYTE_LENGTH,
-  SESSION_ATTACHMENT_RAG_REQUIRES_CHATBOX_AI_ERROR,
+  SESSION_ATTACHMENT_RAG_REQUIRES_EMBEDDING_PROVIDER_ERROR,
 } from './sessionHelpers'
 
 function createFile(name: string, content = 'binary-content'): File {
@@ -144,71 +129,72 @@ function createFile(name: string, content = 'binary-content'): File {
 describe('preprocessFile local parser fallback', () => {
   beforeEach(() => {
     blobStore.clear()
-    licenseState.key = 'licensed-key'
-    licenseActivationState.method = 'manual'
 
     sessionRagCapabilityState.enabled = true
     parserState.type = 'local'
+    fileHandlingState.mode = 'parse'
     mockParseFileLocally.mockReset()
     mockGetSessionRagConfig.mockClear()
-    mockUploadAndCreateUserFile.mockReset()
+
     mockSetBlob.mockClear()
     mockGetBlob.mockClear()
     mockSetItem.mockClear()
     mockGetItem.mockClear()
   })
 
-  it('falls back to Chatbox AI when local parsing throws and a license is active', async () => {
+  it('returns local_parser_failed when local parsing throws', async () => {
     const file = createFile('report.pdf')
-    blobStore.set('remote-key', 'remote parsed content')
     mockParseFileLocally.mockRejectedValueOnce(new Error('local failed'))
-    mockUploadAndCreateUserFile.mockResolvedValueOnce('remote-key')
 
     const result = await prepareFileAttachment(file, { provider: '', modelId: '' })
 
     expect(mockParseFileLocally).toHaveBeenCalledWith(file)
-    expect(mockUploadAndCreateUserFile).toHaveBeenCalledWith('licensed-key', file)
-    expect(result.error).toBeUndefined()
-    expect(result.content).toBe('remote parsed content')
-    expect(result.storageKey).toBe(`file:/tmp/${file.name}-${file.size}-${file.lastModified}`)
+    expect(result.error).toBe('local_parser_failed')
+    expect(result.content).toBe('')
+    expect(result.storageKey).toBe('')
   })
 
-  it('falls back to Chatbox AI when local parsing returns empty content and a license is active', async () => {
+  it('stores the original file for direct model delivery without parsing it', async () => {
+    const file = createFile('direct.pdf', 'raw bytes')
+    fileHandlingState.mode = 'direct'
+
+    const result = await prepareFileAttachment(file, { provider: '', modelId: '' })
+
+    expect(mockParseFileLocally).not.toHaveBeenCalled()
+    expect(result.parserType).toBe('direct')
+    expect(result.content).toBe('')
+    expect(result.storageKey).toContain(':raw')
+    expect(blobStore.get(result.storageKey)).toBe(btoa('raw bytes'))
+  })
+
+  it('returns local_parser_failed when local parsing returns empty content', async () => {
     const file = createFile('empty.pdf')
     blobStore.set('local-key', '   \n\t')
-    blobStore.set('remote-key', 'remote recovered content')
     mockParseFileLocally.mockResolvedValueOnce({ isSupported: true, key: 'local-key' })
-    mockUploadAndCreateUserFile.mockResolvedValueOnce('remote-key')
 
     const result = await prepareFileAttachment(file, { provider: '', modelId: '' })
 
     expect(mockParseFileLocally).toHaveBeenCalledWith(file)
-    expect(mockUploadAndCreateUserFile).toHaveBeenCalledWith('licensed-key', file)
-    expect(result.error).toBeUndefined()
-    expect(result.content).toBe('remote recovered content')
+    expect(result.error).toBe('local_parser_failed')
+    expect(result.content).toBe('')
   })
 
-  it('falls back to Chatbox AI for text files when local parsing fails', async () => {
+  it('returns local_parser_failed for text files when local parsing fails', async () => {
     const file = createFile('readme.txt', 'text content')
-    blobStore.set('remote-key', 'remote text content')
     mockParseFileLocally.mockRejectedValueOnce(new Error('local failed'))
-    mockUploadAndCreateUserFile.mockResolvedValueOnce('remote-key')
 
     const result = await prepareFileAttachment(file, { provider: '', modelId: '' })
 
-    expect(mockUploadAndCreateUserFile).toHaveBeenCalledWith('licensed-key', file)
-    expect(result.error).toBeUndefined()
-    expect(result.content).toBe('remote text content')
+    expect(result.error).toBe('local_parser_failed')
+    expect(result.content).toBe('')
   })
 
-  it('keeps local_parser_failed when local parsing throws without a license', async () => {
-    const file = createFile('no-license.pdf')
-    licenseState.key = undefined
+  it('keeps local_parser_failed when local parsing throws', async () => {
+    const file = createFile('parse-error.pdf')
     mockParseFileLocally.mockRejectedValueOnce(new Error('local failed'))
 
     const result = await prepareFileAttachment(file, { provider: '', modelId: '' })
 
-    expect(mockUploadAndCreateUserFile).not.toHaveBeenCalled()
     expect(result.content).toBe('')
     expect(result.storageKey).toBe('')
     expect(result.error).toBe('local_parser_failed')
@@ -290,10 +276,9 @@ describe('preprocessFile local parser fallback', () => {
     expect(result.tokenCountMap?.default).toBe(parsedContent.length)
   })
 
-  it('uses session retrieval for over-threshold attachments without a Chatbox license', async () => {
-    const file = createFile('byok-large.pdf')
+  it('uses session retrieval for over-threshold attachments', async () => {
+    const file = createFile('large.pdf')
     const parsedContent = 'a'.repeat(256 * 1024 + 1)
-    licenseState.key = undefined
     sessionRagCapabilityState.enabled = false
     blobStore.set('local-key', parsedContent)
     mockParseFileLocally.mockResolvedValueOnce({ isSupported: true, key: 'local-key' })
@@ -309,10 +294,9 @@ describe('preprocessFile local parser fallback', () => {
     expect(result.tokenCountMap?.default_preview).toBeDefined()
   })
 
-  it('keeps very large BYOK attachments inline with a warning', async () => {
-    const file = createFile('byok-very-large.pdf')
+  it('keeps very large attachments inline with a warning', async () => {
+    const file = createFile('very-large.pdf')
     const parsedContent = 'a'.repeat(SESSION_ATTACHMENT_RAG_MAX_PARSED_BYTE_LENGTH + 1)
-    licenseState.key = undefined
     sessionRagCapabilityState.enabled = false
     blobStore.set('local-key', parsedContent)
     mockParseFileLocally.mockResolvedValueOnce({ isSupported: true, key: 'local-key' })
@@ -327,12 +311,9 @@ describe('preprocessFile local parser fallback', () => {
     expect(result.tokenCountMap?.default).toBe(parsedContent.length)
   })
 
-  it('uses session retrieval regardless of stale login state', async () => {
-    const file = createFile('stale-login-large.pdf')
+  it('uses session retrieval for large parsed files', async () => {
+    const file = createFile('large.pdf')
     const parsedContent = 'a'.repeat(256 * 1024 + 1)
-    licenseState.key = 'stale-login-license'
-    licenseActivationState.method = 'login'
-
     blobStore.set('local-key', parsedContent)
     mockParseFileLocally.mockResolvedValueOnce({ isSupported: true, key: 'local-key' })
 
@@ -347,9 +328,9 @@ describe('preprocessFile local parser fallback', () => {
   })
 
   it('recognizes raw session RAG auth failures from existing failed attachments', () => {
-    expect(isSessionAttachmentRagAuthError(SESSION_ATTACHMENT_RAG_REQUIRES_CHATBOX_AI_ERROR)).toBe(true)
-    expect(isSessionAttachmentRagAuthError('provider chatbox-ai not set')).toBe(true)
-    expect(isSessionAttachmentRagAuthError('Missing token for rerank provider: chatbox-ai')).toBe(true)
+    expect(isSessionAttachmentRagAuthError(SESSION_ATTACHMENT_RAG_REQUIRES_EMBEDDING_PROVIDER_ERROR)).toBe(true)
+    expect(isSessionAttachmentRagAuthError('provider openai not set')).toBe(true)
+    expect(isSessionAttachmentRagAuthError('Missing token for rerank provider: openai')).toBe(true)
     expect(isSessionAttachmentRagAuthError('local_parser_failed')).toBe(false)
   })
 

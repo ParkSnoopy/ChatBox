@@ -10,7 +10,7 @@ export enum StorageKey {
   Settings = 'settings',
   MyCopilots = 'myCopilots',
   ConfigVersion = 'configVersion',
-  RemoteConfig = 'remoteConfig',
+
   ChatSessionsList = 'chat-sessions-list',
   ChatSessionSettings = 'chat-session-settings',
   PictureSessionSettings = 'picture-session-settings',

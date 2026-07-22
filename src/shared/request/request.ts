@@ -1,6 +1,5 @@
 import { ApiError, BaseError, ChatboxAIAPIError, NetworkError } from '../models/errors'
 import { parseJsonOrEmpty } from '../utils/json_utils'
-import { isChatboxAPI } from './chatboxai_pool'
 
 interface PlatformInfo {
   type: string
@@ -101,18 +100,6 @@ export function createAfetch(platformInfo: PlatformInfo) {
     const retry = options.retry || 0
     for (let i = 0; i < retry + 1; i++) {
       try {
-        if (isChatboxAPI(url)) {
-          init = {
-            ...init,
-            headers: {
-              ...init?.headers,
-              'CHATBOX-PLATFORM': platformInfo.platform,
-              'CHATBOX-PLATFORM-TYPE': platformInfo.type,
-              'CHATBOX-OS': platformInfo.os,
-              'CHATBOX-VERSION': platformInfo.version,
-            },
-          }
-        }
         const res = await fetch(url, init)
         // 状态码不在 200～299 之间，一般是接口报错了，这里也需要抛错后重试
         if (!res.ok) {
@@ -220,13 +207,6 @@ export function createAuthenticatedAfetch(config: AuthenticatedAfetchConfig) {
     function buildHeaders(accessToken: string) {
       const authHeaders: Record<string, string> = {
         'x-chatbox-access-token': accessToken,
-      }
-
-      if (isChatboxAPI(url)) {
-        authHeaders['CHATBOX-PLATFORM'] = platformInfo.platform
-        authHeaders['CHATBOX-PLATFORM-TYPE'] = platformInfo.type
-        authHeaders['CHATBOX-OS'] = platformInfo.os
-        authHeaders['CHATBOX-VERSION'] = platformInfo.version
       }
 
       return {

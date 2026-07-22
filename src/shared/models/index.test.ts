@@ -14,8 +14,9 @@ const mockDependencies: ModelDependencies = {
   storage: {
     saveImage: vi.fn(),
     getImage: vi.fn(),
+    getBlob: vi.fn(),
   },
-  getRemoteConfig: vi.fn(),
+
   platformType: 'desktop',
   oauth: {
     refreshCredential: vi.fn(),

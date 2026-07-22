@@ -14,6 +14,7 @@ import './legacy-database-migration'
  */
 
 import fs from 'node:fs'
+import { randomUUID } from 'node:crypto'
 import { app, BrowserWindow, dialog, globalShortcut, ipcMain, Menu, nativeTheme, session, shell, Tray } from 'electron'
 import electronDebug from 'electron-debug'
 import log from 'electron-log/main'
@@ -27,6 +28,7 @@ import { AppUpdater } from './app-updater'
 import * as autoLauncher from './autoLauncher'
 import { handleDeepLink } from './deeplinks'
 import { parseFile } from './file-parser'
+import { readability } from './readability'
 import Locale from './locales'
 import * as mcpIpc from './mcp/ipc-stdio-transport'
 import MenuBuilder from './menu'
@@ -767,12 +769,11 @@ ipcMain.handle('parseFileLocally', async (event, dataJSON: string) => {
   }
 })
 
-ipcMain.handle('parseUrl', async (event, url: string) => {
-  // const result = await readability(url, { maxLength: 1000 })
-  // const key = 'parseUrl-' + uuidv4()
-  // await setStoreBlob(key, result.text)
-  // return JSON.stringify({ key, title: result.title })
-  return JSON.stringify({ key: '', title: '' })
+ipcMain.handle('parseUrl', async (_event, url: string) => {
+  const result = await readability(url)
+  const key = `parseUrl-${randomUUID()}`
+  await setStoreBlob(key, result.text)
+  return JSON.stringify({ key, title: result.title })
 })
 
 ipcMain.handle('isFullscreen', () => {

@@ -20,12 +20,6 @@ vi.mock('@/adapters', () => ({
   })),
 }))
 
-vi.mock('@/packages/remote', () => ({
-  submitImageGeneration: vi.fn(),
-  pollTaskUntilComplete: vi.fn(),
-  pollImageTask: vi.fn(),
-}))
-
 vi.mock('./imageGenerationStore', () => ({
   IMAGE_GEN_LIST_QUERY_KEY: 'image-gen-list',
   IMAGE_GEN_QUERY_KEY: 'image-gen',

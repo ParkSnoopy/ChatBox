@@ -55,10 +55,6 @@ vi.mock('@/storage/StoreStorage', () => ({
   },
 }))
 
-vi.mock('@/stores/settingActions', () => ({
-  getRemoteConfig: vi.fn().mockReturnValue({}),
-}))
-
 vi.mock('@/utils/request', () => ({
   apiRequest: {
     post: vi.fn(),
@@ -153,7 +149,6 @@ describe('createModel', () => {
     expect(typeof dependencies).toBe('object')
     expect(dependencies).toHaveProperty('storage')
     expect(dependencies).toHaveProperty('request')
-    expect(dependencies).toHaveProperty('getRemoteConfig')
   })
 
   it('returns the model instance from getModel', async () => {
@@ -217,15 +212,5 @@ describe('createModel', () => {
     expect(dependencies.request).toHaveProperty('apiRequest')
     expect(typeof dependencies.request.fetchWithOptions).toBe('function')
     expect(typeof dependencies.request.apiRequest).toBe('function')
-  })
-
-  it('dependencies getRemoteConfig is a function', async () => {
-    const settings = createTestSettings()
-
-    await createModel(settings)
-
-    const callArgs = getFirstGetModelCall()
-    const dependencies = callArgs[3]
-    expect(typeof dependencies.getRemoteConfig).toBe('function')
   })
 })

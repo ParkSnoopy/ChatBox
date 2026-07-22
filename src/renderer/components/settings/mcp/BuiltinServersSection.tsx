@@ -41,7 +41,7 @@ export const BuiltinServersSection: FC = () => {
         Chatbox {t('Builtin MCP Servers')}
       </Text>
       <Text size="xs" c="chatbox-tertiary" mb={12}>
-        {t('One-click MCP servers for Chatbox AI subscribers')}
+        {t('One-click local MCP server setup')}
       </Text>
       <SimpleGrid type="container" cols={{ base: 1, '450px': 2, '800px': 3, '1200px': 4 }}>
         {BUILTIN_MCP_SERVERS.map((config) => (

@@ -6,7 +6,7 @@ import { getToolSet as getSessionAttachmentRagToolSet } from '@/packages/model-c
 import { buildToolsForSession, generateSkillsXml } from '@/stores/session/tools-builder'
 
 const mockSettings = vi.hoisted(() => ({
-  provider: 'bing',
+  provider: 'duckduckgo',
 }))
 
 vi.mock('@/stores/settingActions', () => ({
@@ -201,22 +201,8 @@ describe('buildToolsForSession web search tools', () => {
     } as unknown as ModelInterface
   }
 
-  it('should not mention parse_link when the selected search provider does not expose it', async () => {
-    mockSettings.provider = 'bing'
-
-    const result = await buildToolsForSession(makeModel(true), {
-      webBrowsing: true,
-      messages: [],
-    })
-
-    expect(result.tools).toHaveProperty('web_search')
-    expect(result.tools).not.toHaveProperty('parse_link')
-    expect(result.instructions).toContain('web_search')
-    expect(result.instructions).not.toContain('parse_link')
-  })
-
-  it('should mention parse_link only when the selected search provider exposes it', async () => {
-    mockSettings.provider = 'build-in'
+  it('should include local parse_link with DuckDuckGo search', async () => {
+    mockSettings.provider = 'duckduckgo'
 
     const result = await buildToolsForSession(makeModel(true), {
       webBrowsing: true,

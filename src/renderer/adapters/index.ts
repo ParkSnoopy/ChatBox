@@ -8,7 +8,7 @@ import { getOS } from '@/packages/navigator'
 import platform from '@/platform'
 import storage from '@/storage'
 import { StorageKeyGenerator } from '@/storage/StoreStorage'
-import * as settingActions from '@/stores/settingActions'
+
 import { settingsStore } from '@/stores/settingsStore'
 import { apiRequest } from '@/utils/request'
 
@@ -40,6 +40,9 @@ export async function createModelDependencies(): Promise<ModelDependencies> {
         if (!blob) return ''
         return blob.startsWith('data:') ? blob : `data:image/png;base64,${blob}`
       },
+      async getBlob(storageKey: string): Promise<string> {
+        return (await storage.getBlob(storageKey)) || ''
+      },
     },
     request: {
       fetchWithOptions: async (
@@ -67,7 +70,6 @@ export async function createModelDependencies(): Promise<ModelDependencies> {
       },
     },
 
-    getRemoteConfig: settingActions.getRemoteConfig,
     oauth:
       platform.type === 'desktop'
         ? {

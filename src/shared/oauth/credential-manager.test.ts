@@ -12,8 +12,9 @@ function createDependencies(overrides?: Partial<NonNullable<ModelDependencies['o
     storage: {
       saveImage: vi.fn(),
       getImage: vi.fn(),
+      getBlob: vi.fn(),
     },
-    getRemoteConfig: vi.fn(),
+
     oauth: {
       refreshCredential: vi.fn(),
       persistCredential: vi.fn(),

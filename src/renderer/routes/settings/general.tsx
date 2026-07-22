@@ -350,11 +350,7 @@ const ImportExportDataSection = () => {
                   // 对settings进行特殊处理，清理敏感数据
                   if (key === StorageKey.Settings) {
                     const cleanedSettings = { ...(value as Settings) }
-                    cleanedSettings.licenseDetail = undefined
-                    cleanedSettings.licenseInstances = undefined
-
                     if (!exportItems.includes(ExportDataItem.Key)) {
-                      delete cleanedSettings.licenseKey
                       if (cleanedSettings.providers) {
                         cleanedSettings.providers = mapValues(cleanedSettings.providers, (provider: ProviderInfo) => {
                           const cleanedProvider = { ...provider }

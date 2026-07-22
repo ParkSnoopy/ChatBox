@@ -72,7 +72,7 @@ async function convertUserContentParts(
   contentParts: MessageContentParts,
   dependencies: ModelDependencies,
   options?: { modelSupportVision: boolean }
-): Promise<Array<TextPart | ImagePart>> {
+): Promise<Array<TextPart | ImagePart | FilePart>> {
   return convertContentParts<TextPart | ImagePart>(contentParts, 'image', dependencies, options)
 }
 
@@ -190,6 +190,17 @@ export async function convertToModelMessages(
         break
       case 'user': {
         const contentParts = await convertUserContentParts(m.contentParts || [], dependencies, options)
+        for (const file of m.files || []) {
+          if (file.parserType !== 'direct' || !file.storageKey) continue
+          const data = await dependencies.storage.getBlob(file.storageKey)
+          if (!data) throw new Error(`Direct file data is missing: ${file.name}`)
+          contentParts.push({
+            type: 'file',
+            data,
+            mediaType: file.fileType || 'application/octet-stream',
+            filename: file.name,
+          })
+        }
         output.push({
           role: 'user' as const,
           content: contentParts,

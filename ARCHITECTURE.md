@@ -38,13 +38,13 @@ Subsystems, each self-contained with own IPC handlers:
 
 ### Routing & pages
 
-TanStack Router, file-based in `routes/`: `__root.tsx` shell → `session/$sessionId.tsx` (main chat), `settings/*` (per-domain settings pages), `copilots/`, `task/`, `image-creator/`, `guide/`. Legacy dialog windows in `pages/` (SettingDialog, SearchDialog, PictureDialog).
+TanStack Router, file-based in `routes/`: `__root.tsx` shell → `session/$sessionId.tsx` (main chat), `settings/*` (per-domain settings pages), `copilots/`, `task/`, and `image-creator/`. Legacy local dialog windows remain in `pages/` (SettingDialog, SearchDialog, PictureDialog); remote onboarding and server-driven dialog routes were removed.
 
 ### State
 
 - Jotai atoms: `stores/atoms/` — `sessionAtoms`, `configAtoms`, `uiAtoms`, `compactionAtoms`
 - Module stores + actions: `stores/*Store.ts` (state) + `*Actions.ts` (mutations). Key ones: `settingsStore`, `chatStore`, `sessionActions` (thin facade over `stores/session/`), `taskSessionStore`, `imageGenerationStore`
-- `stores/migration.ts` — schema migrations for persisted stores; new settings keys require an entry
+- `stores/migration.ts` — schema migrations for persisted stores; new settings keys require an entry. Zod parsing strips retired account/license keys from current settings.
 - React Query: `stores/queryClient.ts`
 
 ### Chat pipeline (core flow)
@@ -52,7 +52,7 @@ TanStack Router, file-based in `routes/`: `__root.tsx` shell → `session/$sessi
 `stores/session/` — the generation orchestration:
 
 1. `orchestration.ts` — entry: builds context (`@shared/context.buildContext`), resolves attachments (`attachment-resolver.ts`), OCRs images (`ocr-helper.ts`), builds tools (`tools-builder.ts` — MCP, web search, knowledge base)
-2. `adapters/index.ts` — `createModel` + `createModelDependencies` (storage, fetch with proxy/retry, OAuth) → `ModelInterface`
+2. `adapters/index.ts` — `createModel` + `createModelDependencies` (storage, direct fetch/retry, OAuth) → `ModelInterface`
 3. `packages/model-calls/` — message conversion (`message-utils.ts`), preprocessing
 4. Streaming — `stream-chunk-processor.ts` reduces chunks to message state; `messages.ts` persists; token counts via `packages/token-estimation/`
 5. Context management — `packages/context-management/`, compaction via `stores/taskCompaction.ts` + `compactionAtoms`
@@ -70,7 +70,17 @@ TanStack Router, file-based in `routes/`: `__root.tsx` shell → `session/$sessi
 
 ### Feature packages (`packages/`)
 
-Self-contained domains: `mcp/`, `web-search/`, `skills/`, `model-context/`, `model-setting-utils/`, `translation/`, `token-estimation/`, `context-management/`, `toolsets`, plus integrations (`lemonsqueezy.ts`, `apple_app_store.ts`, `edgeone.ts`). Feature gating in `utils/feature-flags.ts`.
+Self-contained domains: `mcp/`, `web-search/`, `skills/`, `model-context/`, `model-setting-utils/`, `translation/`, `token-estimation/`, `context-management/`, and `toolsets`. The CE build has no license, account, marketplace, remote-config, analytics, or crash-reporting integration.
+
+### Local and BYOK boundaries
+
+- Model and image generation calls use user-configured providers only.
+- DuckDuckGo is the built-in web-search default. Optional search providers require the user's own API key.
+- URL content extraction runs in the main process with Mozilla Readability and LinkeDOM, exposed through platform IPC.
+- Chat attachments use either direct original-file submission or bundled local parsing. Knowledge bases use local parsing by default and may use an explicitly configured MinerU token.
+- Artifact HTML is rendered from sandboxed local `srcDoc`, not a hosted iframe service.
+- Built-in MCP definitions are local/user-managed; there are no Chatbox-hosted MCP servers.
+- Desktop updates use electron-builder's configured GitHub provider.
 
 ## Data Flow (one chat turn)
 
@@ -80,7 +90,7 @@ InputBox → sessionActions/orchestration
   → attachment-resolver (+ session-attachment-rag status refresh)
   → tools-builder (MCP/web-search/knowledge-base)
   → adapters.createModel → shared/models (AI SDK)
-  → provider API (via afetch: proxy, retry, remote-error parsing)
+  → user-configured provider API (via afetch: direct request and retry)
   → stream chunks → stream-chunk-processor → atoms → UI
   → messages.ts → storage → (desktop) IPC → electron-store
 ```

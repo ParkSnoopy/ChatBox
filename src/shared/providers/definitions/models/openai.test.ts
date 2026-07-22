@@ -29,8 +29,8 @@ describe.skip('OpenAI Adapter', () => {
       storage: {
         saveImage: vi.fn().mockResolvedValue('mock-storage-key'),
         getImage: vi.fn().mockResolvedValue('https://example.com/image.png'),
+        getBlob: vi.fn(),
       },
-      getRemoteConfig: vi.fn().mockReturnValue({ setting_chatboxai_first: false }),
     }
   })
 

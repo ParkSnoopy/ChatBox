@@ -291,6 +291,10 @@ export default class TestPlatform implements Platform {
     }
   }
 
+  public async parseUrl(_url: string): Promise<{ key: string; title: string }> {
+    return { key: '', title: '' }
+  }
+
   public getLocalFilePath(file: File): string {
     return file.path || ''
   }

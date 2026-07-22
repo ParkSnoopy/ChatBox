@@ -1,5 +1,18 @@
-import type { Session } from '../../shared/types'
-import { ModelProviderEnum } from '../../shared/types'
+import { ModelProviderEnum, type Session } from '../../shared/types'
+
+const demoAssets = import.meta.glob<string>('../static/demo/*', {
+  eager: true,
+  import: 'default',
+  query: '?url',
+})
+
+function demoAsset(filename: string): string {
+  const url = demoAssets[`../static/demo/${filename}`]
+  if (!url) {
+    throw new Error(`Missing bundled demo asset: ${filename}`)
+  }
+  return url
+}
 import { migrateMessage } from '../../shared/utils/message'
 
 export const defaultSessionsForEN: Session[] = [
@@ -59,7 +72,7 @@ export const defaultSessionsForEN: Session[] = [
     id: 'e22ab364-4681-4e24-aaba-461ed0fccfd3',
     name: 'Travel Guide (Example)',
     type: 'chat',
-    picUrl: 'https://static.chatboxai.app/copilot-avatar/travel.png',
+    picUrl: demoAsset('travel.png'),
     messages: [
       {
         id: 'a639e972-10b7-4a67-8f3d-bf46e1e94c68',
@@ -88,7 +101,7 @@ export const defaultSessionsForEN: Session[] = [
     id: '55d92e88-02af-4c3b-a378-aa0a1970abb1',
     name: 'Social Media Influencer (Example)',
     type: 'chat',
-    picUrl: 'https://static.chatboxai.app/copilot-avatar/twitter.png',
+    picUrl: demoAsset('twitter.png'),
     messages: [
       {
         id: 'f8f341f4-9a13-448d-becd-b8d07c31f8dd',
@@ -117,7 +130,7 @@ export const defaultSessionsForEN: Session[] = [
     id: '35df5a96-b612-406a-985b-3ab4d2c481ff',
     name: 'Software Developer (Example)',
     type: 'chat',
-    picUrl: 'https://static.chatboxai.app/copilot-avatar/programmer.png',
+    picUrl: demoAsset('programmer.png'),
     messages: [
       {
         id: 'a700be6c-cbdd-43a3-b572-49e7a921c059',
@@ -146,7 +159,7 @@ export const defaultSessionsForEN: Session[] = [
     id: '776eac23-7b4a-40da-91cd-f233bb4742ed',
     name: 'Translator (Example)',
     type: 'chat',
-    picUrl: 'https://static.chatboxai.app/copilot-avatar/translator.jpeg',
+    picUrl: demoAsset('translator.jpeg'),
     messages: [
       {
         id: '4f609d56-5e6a-40b7-8e32-7b3ba8a9a990',
@@ -213,7 +226,7 @@ export const defaultSessionsForCN: Session[] = [
     id: '81cfc426-48b4-4a13-ad42-bfcfc4544299',
     name: '小红书文案生成器 (示例)',
     type: 'chat',
-    picUrl: 'https://static.chatboxai.app/copilot-avatar/xhs.webp',
+    picUrl: demoAsset('xhs.webp'),
     messages: [
       {
         id: '7a0de212-2790-49dd-a47a-b1cf67cfb581',
@@ -228,7 +241,7 @@ export const defaultSessionsForCN: Session[] = [
       {
         id: '014f9bf6-a164-4866-87d9-558db3acbef9',
         content:
-          '小仙女们，Chatbox 又双叒叕更新啦！这次版本新增了好多好多小细节哦，让我们快来看看吧~✨✨✨\n\n首先，Chatbox 在此次更新中为大家加入了许多优化体验！让聊天变得更加愉快、更加流畅。而且还有一些小搭档的出现，帮助你更高效地完成工作🔥🔥🔥\n\n此外，Chatbox 为大家特别准备了一个新的 AI 服务：Chatbox AI，可以直接使用哦，再也不用折腾 API KEY 和技术术语啦💗💗💗💗\n\n最后，记得分享和转发这篇笔记让更多小伙伴们一起使用，分享快乐哦😁😁😁😁\n\n快来下载最新版的 Chatbox，开启与小伙伴们的新生活吧！\n💬 #Chatbox新版本 #AI神器 #人生苦短我用Chatbox#',
+          '小仙女们，Chatbox 又双叒叕更新啦！这次版本新增了好多好多小细节哦，让我们快来看看吧~✨✨✨\n\n首先，Chatbox 在此次更新中为大家加入了许多优化体验！让聊天变得更加愉快、更加流畅。而且还有一些小搭档的出现，帮助你更高效地完成工作🔥🔥🔥\n\n此外，Chatbox 支持配置多种模型提供方，可使用你自己的 API 凭据按需选择模型💗💗💗💗\n\n最后，记得分享和转发这篇笔记让更多小伙伴们一起使用，分享快乐哦😁😁😁😁\n\n快来下载最新版的 Chatbox，开启与小伙伴们的新生活吧！\n💬 #Chatbox新版本 #AI神器 #人生苦短我用Chatbox#',
         role: 'assistant' as const,
         model: 'unknown',
         generating: false,
@@ -241,7 +254,7 @@ export const defaultSessionsForCN: Session[] = [
     id: '8732ec08-b23c-4b5e-8f65-d63d808f970f',
     name: '夸夸机 (示例)',
     type: 'chat',
-    picUrl: 'https://static.chatboxai.app/copilot-avatar/9fa8f1eb09e717d110d614d7474cbc591381206547520499117.gif',
+    picUrl: demoAsset('writing.gif'),
     messages: [
       {
         id: '2045db61-b350-43b1-b3f2-442d68d379aa',
@@ -270,7 +283,7 @@ export const defaultSessionsForCN: Session[] = [
     id: '3e091ac6-ebfa-42c9-b125-c67ac2d45ee1',
     name: '翻译助手 (示例)',
     type: 'chat',
-    picUrl: 'https://static.chatboxai.app/copilot-avatar/translator.jpeg',
+    picUrl: demoAsset('translator.jpeg'),
     messages: [
       {
         id: 'ed9b9e74-1715-446e-b3c1-bed565c4878c',
@@ -326,11 +339,7 @@ export const imageCreatorSessionForCN: Session = {
       id: 'chatbox-chat-demo-image-creator-message-id-3',
       role: 'assistant' as const,
       content: '',
-      pictures: [
-        { url: 'https://download.chatboxai.app/image-demo/card1.png' },
-        { url: 'https://download.chatboxai.app/image-demo/card2.png' },
-        { url: 'https://download.chatboxai.app/image-demo/card3.png' },
-      ],
+      pictures: [{ url: demoAsset('card1.png') }, { url: demoAsset('card2.png') }, { url: demoAsset('card3.png') }],
     },
     {
       id: 'chatbox-chat-demo-image-creator-message-id-4',
@@ -341,11 +350,7 @@ export const imageCreatorSessionForCN: Session = {
       id: 'chatbox-chat-demo-image-creator-message-id-5',
       role: 'assistant' as const,
       content: '',
-      pictures: [
-        { url: 'https://download.chatboxai.app/image-demo/movie1.png' },
-        { url: 'https://download.chatboxai.app/image-demo/movie2.png' },
-        { url: 'https://download.chatboxai.app/image-demo/movie3.png' },
-      ],
+      pictures: [{ url: demoAsset('movie1.png') }, { url: demoAsset('movie2.png') }, { url: demoAsset('movie3.png') }],
     },
     {
       id: 'chatbox-chat-demo-image-creator-message-id-6',
@@ -356,11 +361,7 @@ export const imageCreatorSessionForCN: Session = {
       id: 'chatbox-chat-demo-image-creator-message-id-7',
       role: 'assistant' as const,
       content: '',
-      pictures: [
-        { url: 'https://download.chatboxai.app/image-demo/comic1.png' },
-        { url: 'https://download.chatboxai.app/image-demo/comic2.png' },
-        { url: 'https://download.chatboxai.app/image-demo/comic3.png' },
-      ],
+      pictures: [{ url: demoAsset('comic1.png') }, { url: demoAsset('comic2.png') }, { url: demoAsset('comic3.png') }],
     },
     {
       id: 'chatbox-chat-demo-image-creator-message-id-8',
@@ -371,11 +372,7 @@ export const imageCreatorSessionForCN: Session = {
       id: 'chatbox-chat-demo-image-creator-message-id-9',
       role: 'assistant' as const,
       content: '',
-      pictures: [
-        { url: 'https://download.chatboxai.app/image-demo/app1.png' },
-        { url: 'https://download.chatboxai.app/image-demo/app2.png' },
-        { url: 'https://download.chatboxai.app/image-demo/app3.png' },
-      ],
+      pictures: [{ url: demoAsset('app1.png') }, { url: demoAsset('app2.png') }, { url: demoAsset('app3.png') }],
     },
     {
       id: 'chatbox-chat-demo-image-creator-message-id-10',
@@ -386,11 +383,7 @@ export const imageCreatorSessionForCN: Session = {
       id: 'chatbox-chat-demo-image-creator-message-id-11',
       role: 'assistant' as const,
       content: '',
-      pictures: [
-        { url: 'https://download.chatboxai.app/image-demo/girl1.png' },
-        { url: 'https://download.chatboxai.app/image-demo/girl2.png' },
-        { url: 'https://download.chatboxai.app/image-demo/girl3.png' },
-      ],
+      pictures: [{ url: demoAsset('girl1.png') }, { url: demoAsset('girl2.png') }, { url: demoAsset('girl3.png') }],
     },
     {
       id: 'chatbox-chat-demo-image-creator-message-id-12',
@@ -401,11 +394,7 @@ export const imageCreatorSessionForCN: Session = {
       id: 'chatbox-chat-demo-image-creator-message-id-13',
       role: 'assistant' as const,
       content: '',
-      pictures: [
-        { url: 'https://download.chatboxai.app/image-demo/cat1.png' },
-        { url: 'https://download.chatboxai.app/image-demo/cat2.png' },
-        { url: 'https://download.chatboxai.app/image-demo/cat3.png' },
-      ],
+      pictures: [{ url: demoAsset('cat1.png') }, { url: demoAsset('cat2.png') }, { url: demoAsset('cat3.png') }],
     },
   ].map(migrateMessage),
 }
@@ -439,11 +428,7 @@ Let's make art!`,
       id: 'chatbox-chat-demo-image-creator-message-id-3',
       role: 'assistant' as const,
       content: '',
-      pictures: [
-        { url: 'https://download.chatboxai.app/image-demo/card1.png' },
-        { url: 'https://download.chatboxai.app/image-demo/card2.png' },
-        { url: 'https://download.chatboxai.app/image-demo/card3.png' },
-      ],
+      pictures: [{ url: demoAsset('card1.png') }, { url: demoAsset('card2.png') }, { url: demoAsset('card3.png') }],
     },
     {
       id: 'chatbox-chat-demo-image-creator-message-id-4',
@@ -454,11 +439,7 @@ Let's make art!`,
       id: 'chatbox-chat-demo-image-creator-message-id-5',
       role: 'assistant' as const,
       content: '',
-      pictures: [
-        { url: 'https://download.chatboxai.app/image-demo/movie1.png' },
-        { url: 'https://download.chatboxai.app/image-demo/movie2.png' },
-        { url: 'https://download.chatboxai.app/image-demo/movie3.png' },
-      ],
+      pictures: [{ url: demoAsset('movie1.png') }, { url: demoAsset('movie2.png') }, { url: demoAsset('movie3.png') }],
     },
     {
       id: 'chatbox-chat-demo-image-creator-message-id-6',
@@ -469,11 +450,7 @@ Let's make art!`,
       id: 'chatbox-chat-demo-image-creator-message-id-7',
       role: 'assistant' as const,
       content: '',
-      pictures: [
-        { url: 'https://download.chatboxai.app/image-demo/comic1.png' },
-        { url: 'https://download.chatboxai.app/image-demo/comic2.png' },
-        { url: 'https://download.chatboxai.app/image-demo/comic3.png' },
-      ],
+      pictures: [{ url: demoAsset('comic1.png') }, { url: demoAsset('comic2.png') }, { url: demoAsset('comic3.png') }],
     },
     {
       id: 'chatbox-chat-demo-image-creator-message-id-8',
@@ -484,11 +461,7 @@ Let's make art!`,
       id: 'chatbox-chat-demo-image-creator-message-id-9',
       role: 'assistant' as const,
       content: '',
-      pictures: [
-        { url: 'https://download.chatboxai.app/image-demo/app1.png' },
-        { url: 'https://download.chatboxai.app/image-demo/app2.png' },
-        { url: 'https://download.chatboxai.app/image-demo/app3.png' },
-      ],
+      pictures: [{ url: demoAsset('app1.png') }, { url: demoAsset('app2.png') }, { url: demoAsset('app3.png') }],
     },
     {
       id: 'chatbox-chat-demo-image-creator-message-id-10',
@@ -499,11 +472,7 @@ Let's make art!`,
       id: 'chatbox-chat-demo-image-creator-message-id-11',
       role: 'assistant' as const,
       content: '',
-      pictures: [
-        { url: 'https://download.chatboxai.app/image-demo/girl1.png' },
-        { url: 'https://download.chatboxai.app/image-demo/girl2.png' },
-        { url: 'https://download.chatboxai.app/image-demo/girl3.png' },
-      ],
+      pictures: [{ url: demoAsset('girl1.png') }, { url: demoAsset('girl2.png') }, { url: demoAsset('girl3.png') }],
     },
     {
       id: 'chatbox-chat-demo-image-creator-message-id-12',
@@ -514,11 +483,7 @@ Let's make art!`,
       id: 'chatbox-chat-demo-image-creator-message-id-13',
       role: 'assistant' as const,
       content: '',
-      pictures: [
-        { url: 'https://download.chatboxai.app/image-demo/cat1.png' },
-        { url: 'https://download.chatboxai.app/image-demo/cat2.png' },
-        { url: 'https://download.chatboxai.app/image-demo/cat3.png' },
-      ],
+      pictures: [{ url: demoAsset('cat1.png') }, { url: demoAsset('cat2.png') }, { url: demoAsset('cat3.png') }],
     },
   ].map(migrateMessage),
 }
@@ -527,7 +492,7 @@ export const artifactSessionCN: Session = {
   id: 'chatbox-chat-demo-artifact-1-cn',
   name: '贪吃蛇(Artifact Example)',
   type: 'chat',
-  picUrl: 'https://download.chatboxai.app/image-demo/snake_game.png',
+  picUrl: demoAsset('snake_game.png'),
   messages: [
     {
       id: '0104fabe-564a-4b99-b9e3-24c34a6805b2',
@@ -555,8 +520,8 @@ export const artifactSessionCN: Session = {
       generating: false,
       wordCount: 559,
       tokenCount: 1119,
-      aiProvider: 'chatbox-ai' as any,
-      model: 'Chatbox AI 4',
+      aiProvider: ModelProviderEnum.OpenAI,
+      model: 'gpt-4o',
       status: [],
       tokensUsed: 1165,
     },
@@ -578,8 +543,8 @@ export const artifactSessionCN: Session = {
       generating: false,
       wordCount: 1303,
       tokenCount: 2973,
-      aiProvider: 'chatbox-ai',
-      model: 'Chatbox AI 4',
+      aiProvider: ModelProviderEnum.OpenAI,
+      model: 'gpt-4o',
       status: [],
       tokensUsed: 3165,
     },
@@ -592,7 +557,7 @@ export const artifactSessionEN: Session = {
   id: 'chatbox-chat-demo-artifact-1-en',
   name: 'Snake Game (Artifact Example)',
   type: 'chat',
-  picUrl: 'https://download.chatboxai.app/image-demo/snake_game.png',
+  picUrl: demoAsset('snake_game.png'),
   messages: [
     {
       id: '0104fabe-564a-4b99-b9e3-24c34a6805b2',
@@ -620,8 +585,8 @@ export const artifactSessionEN: Session = {
       generating: false,
       wordCount: 559,
       tokenCount: 1119,
-      aiProvider: 'chatbox-ai' as any,
-      model: 'Chatbox AI 4',
+      aiProvider: ModelProviderEnum.OpenAI,
+      model: 'gpt-4o',
       status: [],
       tokensUsed: 1165,
     },
@@ -643,8 +608,8 @@ export const artifactSessionEN: Session = {
       generating: false,
       wordCount: 1303,
       tokenCount: 2973,
-      aiProvider: 'chatbox-ai',
-      model: 'Chatbox AI 4',
+      aiProvider: ModelProviderEnum.OpenAI,
+      model: 'gpt-4o',
       status: [],
       tokensUsed: 3165,
     },
@@ -657,7 +622,7 @@ export const mermaidSessionEN: Session = {
   id: 'mermaid-demo-1-en',
   name: 'ChartWhiz',
   type: 'chat',
-  picUrl: 'https://download.chatboxai.app/image-demo/chartwhiz.png',
+  picUrl: demoAsset('chartwhiz.png'),
   messages: [
     {
       id: '0001fabe-564a-4b99-b9e3-24c34a6805b2',
@@ -723,8 +688,8 @@ If you need more details on any specific part of the TCP protocol or its practic
       generating: false,
       wordCount: 559,
       tokenCount: 1119,
-      aiProvider: 'chatbox-ai' as any,
-      model: 'Chatbox AI 4',
+      aiProvider: ModelProviderEnum.OpenAI,
+      model: 'gpt-4o',
       status: [],
       tokensUsed: 1165,
     },
@@ -776,8 +741,8 @@ Understanding the normal distribution is crucial for many statistical techniques
       generating: false,
       wordCount: 559,
       tokenCount: 1119,
-      aiProvider: 'chatbox-ai' as any,
-      model: 'Chatbox AI 4',
+      aiProvider: ModelProviderEnum.OpenAI,
+      model: 'gpt-4o',
       status: [],
       tokensUsed: 1165,
     },
@@ -832,8 +797,8 @@ By focusing on these key areas and progressively building your skills, you can w
       generating: false,
       wordCount: 559,
       tokenCount: 1119,
-      aiProvider: 'chatbox-ai' as any,
-      model: 'Chatbox AI 4',
+      aiProvider: ModelProviderEnum.OpenAI,
+      model: 'gpt-4o',
       status: [],
       tokensUsed: 1165,
     },
@@ -846,7 +811,7 @@ export const mermaidSessionCN: Session = {
   id: 'mermaid-demo-1-cn',
   name: '做图表',
   type: 'chat',
-  picUrl: 'https://download.chatboxai.app/image-demo/chartwhiz.png',
+  picUrl: demoAsset('chartwhiz.png'),
   messages: [
     {
       id: '0011fabe-564a-4b99-b9e3-24c34a6805b2',
@@ -912,8 +877,8 @@ sequenceDiagram
       generating: false,
       wordCount: 559,
       tokenCount: 1119,
-      aiProvider: 'chatbox-ai' as any,
-      model: 'Chatbox AI 4',
+      aiProvider: ModelProviderEnum.OpenAI,
+      model: 'gpt-4o',
       status: [],
       tokensUsed: 1165,
     },
@@ -965,8 +930,8 @@ xychart-beta
       generating: false,
       wordCount: 559,
       tokenCount: 1119,
-      aiProvider: 'chatbox-ai' as any,
-      model: 'Chatbox AI 4',
+      aiProvider: ModelProviderEnum.OpenAI,
+      model: 'gpt-4o',
       status: [],
       tokensUsed: 1165,
     },
@@ -1021,8 +986,8 @@ mindmap
       generating: false,
       wordCount: 559,
       tokenCount: 1119,
-      aiProvider: 'chatbox-ai' as any,
-      model: 'Chatbox AI 4',
+      aiProvider: ModelProviderEnum.OpenAI,
+      model: 'gpt-4o',
       status: [],
       tokensUsed: 1165,
     },

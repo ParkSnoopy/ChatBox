@@ -17,7 +17,7 @@ const log = getLogger('knowledge-base:file-loaders')
 
 /**
  * Parse error message to extract user-friendly message
- * Handles JSON error responses from Chatbox AI API
+ * Handles JSON error responses returned instead of file content.
  * Uses i18nKey from ChatboxAIAPIError.codeNameMap for known error codes
  */
 function parseErrorMessage(errorMessage: string): string {
@@ -117,9 +117,9 @@ export async function processFileWithMastra(
     })
 
     if (!allChunks || allChunks.length === 0) {
-      // Cloud parsing (chatbox-ai, mineru) resulted in 0 chunks - mark as done (truly empty file)
+      // Cloud parsing with MinerU resulted in 0 chunks - mark as done (truly empty file)
       // Local parsing resulted in 0 chunks - mark as failed so user can retry with server parsing
-      if (parserConfig.type === 'chatbox-ai' || parserConfig.type === 'mineru') {
+      if (parserConfig.type === 'mineru') {
         await db.execute({
           sql: 'UPDATE kb_file SET chunk_count = 0, status = ? WHERE id = ?',
           args: ['done', fileMeta.fileId],
@@ -308,10 +308,8 @@ async function processPendingFiles() {
       }
 
       // Get effective parser config
-      // When useRemoteParsing is true (user clicked "Retry with server parsing"), force use Chatbox AI parser
-      // This overrides the KB's configured parser to ensure server parsing is used
       const effectiveParserConfig: DocumentParserConfig = useRemoteParsing
-        ? { type: 'chatbox-ai' }
+        ? { type: 'local' }
         : getEffectiveParserConfig(kbParserConfig)
 
       try {

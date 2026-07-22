@@ -267,7 +267,7 @@ export default function Sidebar() {
                   color="chatbox-secondary"
                   size={24}
                   onClick={() => {
-                    navigate({ to: '/guide' })
+                    navigate({ to: '/settings/provider' })
                     setShowSidebar(false)
                   }}
                 >
@@ -321,7 +321,7 @@ export default function Sidebar() {
                   className="rounded"
                   label={t('Help')}
                   leftSection={<ScalableIcon icon={IconHelpCircle} size={20} />}
-                  onClick={() => navigate({ to: '/guide' })}
+                  onClick={() => navigate({ to: '/settings/provider' })}
                   variant="light"
                   p="xs"
                 />

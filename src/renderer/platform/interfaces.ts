@@ -89,7 +89,7 @@ export interface Platform extends Storage {
   // Cancel MinerU parsing task (Desktop only)
   cancelMineruParse?(filePath: string): Promise<{ success: boolean; error?: string }>
 
-  // parseUrl(url: string): Promise<{ key: string, title: string }>
+  parseUrl(url: string): Promise<{ key: string; title: string }>
 
   isFullscreen(): Promise<boolean>
   setFullscreen(enabled: boolean): Promise<void>

@@ -221,6 +221,9 @@ function processMessageAttachments(
 
   if (msg.files) {
     for (const file of msg.files) {
+      if (file.parserType === 'direct') {
+        continue
+      }
       if (file.ragMode === 'session-retrieval') {
         const attachment = buildRetrievalAttachment({
           index: attachmentIndex++,

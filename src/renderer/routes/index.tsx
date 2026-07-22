@@ -20,7 +20,7 @@ import { useMyCopilots, useRemoteCopilotsByCursor } from '@/hooks/useCopilots'
 
 import { useIsSmallScreen } from '@/hooks/useScreenChange'
 import { navigateToSettings } from '@/modals/Settings'
-import * as remote from '@/packages/remote'
+
 import { router } from '@/router'
 
 import { createSession as createSessionStore } from '@/stores/chatStore'
@@ -149,12 +149,6 @@ function Index() {
         copilotId: session.copilotId,
         settings: session.settings,
       })
-
-      if (session.copilotId) {
-        void remote
-          .recordCopilotUsage({ id: session.copilotId, action: 'create_session' })
-          .catch((error) => console.warn('[recordCopilotUsage] failed', error))
-      }
 
       // Transfer knowledge base from newSessionState to the actual session
       if (newSessionState.knowledgeBase) {

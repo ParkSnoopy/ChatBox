@@ -1,14 +1,11 @@
 import { cachified } from '@epic-web/cachified'
 import type { SearchResultItem } from '@shared/types'
 import { truncate } from 'lodash'
-import platform from '@/platform'
-import { getExtensionSettings, getLanguage, getLicenseKey } from '@/stores/settingActions'
+import { getExtensionSettings } from '@/stores/settingActions'
 import { ChatboxAIAPIError } from '../../../shared/models/errors'
 import type WebSearch from './base'
-import { BingSearch } from './bing'
-import { BingNewsSearch } from './bing-news'
 import { BochaSearch } from './bocha'
-import { ChatboxSearch } from './chatbox-search'
+import { DuckDuckGoSearch } from './duckduckgo'
 import { QueritSearch } from './querit'
 import { TavilySearch } from './tavily'
 
@@ -17,27 +14,12 @@ const MAX_CONTEXT_ITEMS = 10
 // 根据配置的搜索提供方来选择搜索服务
 function getSearchProviders() {
   const settings = getExtensionSettings()
-  const licenseKey = getLicenseKey()
-
   const selectedProviders: WebSearch[] = []
   const provider = settings.webSearch.provider
-  const language = getLanguage()
 
   switch (provider) {
-    case 'build-in':
-      if (!licenseKey) {
-        throw ChatboxAIAPIError.fromCodeName(
-          'chatbox_search_license_key_required',
-          'chatbox_search_license_key_required'
-        )
-      }
-      selectedProviders.push(new ChatboxSearch(licenseKey))
-      break
-    case 'bing':
-      selectedProviders.push(new BingSearch())
-      if (language !== 'zh-Hans' && platform.type !== 'mobile') {
-        selectedProviders.push(new BingNewsSearch()) // 国内和移动端容易被重定向到 Bing 首页
-      }
+    case 'duckduckgo':
+      selectedProviders.push(new DuckDuckGoSearch())
       break
     case 'tavily':
       if (!settings.webSearch.tavilyApiKey) {
@@ -131,15 +113,10 @@ export const webSearchExecutor = async (
  * Single source of truth: which configured providers offer the parse_link tool.
  * Keep in sync with the provider classes' `supportsParseLink` flags.
  */
-export const PROVIDERS_WITH_PARSE_LINK: ReadonlySet<string> = new Set(['build-in', 'tavily'])
+export const PROVIDERS_WITH_PARSE_LINK: ReadonlySet<string> = new Set(['duckduckgo', 'tavily', 'bocha', 'querit'])
 
 /**
  * Returns the first configured search provider that supports parseLink.
  * Throws the underlying provider error (e.g. missing API key) — caller decides how to handle.
  */
-export function getParseLinkProvider(): WebSearch | null {
-  const providers = getSearchProviders()
-  return providers.find((p) => p.supportsParseLink) ?? null
-}
-
 export type { SearchResultItem }

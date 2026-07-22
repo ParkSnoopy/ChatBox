@@ -13,6 +13,7 @@ export interface ApiRequestOptions {
 export interface StorageAdapter {
   saveImage(folder: string, dataUrl: string): Promise<string>
   getImage(storageKey: string): Promise<string>
+  getBlob(storageKey: string): Promise<string>
 }
 
 export interface OAuthAdapter {
@@ -34,7 +35,6 @@ export interface ModelDependencies {
   request: RequestAdapter
   storage: StorageAdapter
 
-  getRemoteConfig(): any
   oauth?: OAuthAdapter
   /** Current platform type, used for OAuth auth resolution */
   platformType?: 'desktop' | 'web' | 'mobile'

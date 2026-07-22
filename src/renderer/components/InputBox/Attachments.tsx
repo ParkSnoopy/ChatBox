@@ -20,7 +20,7 @@ import { ImageInStorage } from '../Image'
 function getTranslatedErrorMessage(errorCode: string | undefined, t: (key: string) => string): string | undefined {
   if (!errorCode) return undefined
   if (isSessionAttachmentRagAuthError(errorCode)) {
-    return t('This large file needs Chatbox AI to finish indexing. Sign in to Chatbox AI, then retry this file.')
+    return t('Large file indexing requires a configured embedding provider. Configure one, then retry this file.')
   }
   if (isSessionAttachmentRagIndexingError(errorCode)) {
     return t(

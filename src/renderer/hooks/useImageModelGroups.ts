@@ -1,9 +1,6 @@
 import { ModelProviderEnum, ModelProviderType, type ProviderModelInfo } from '@shared/types'
-import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
-import { getModelManifest, type RemoteModelInfo } from '@/packages/remote'
-import { useLanguage, useSettingsStore } from '@/stores/settingsStore'
-
+import { useSettingsStore } from '@/stores/settingsStore'
 import { useProviders } from './useProviders'
 
 export interface ImageModelOption {
@@ -18,121 +15,52 @@ export interface ImageModelGroup {
   models: ImageModelOption[]
 }
 
-function remoteImageModelToOption(model: RemoteModelInfo): ImageModelOption {
-  return {
-    modelId: model.modelId,
-    displayName: model.modelName || model.modelId,
-  }
-}
-
-function manualImageModelToOption(model: ProviderModelInfo): ImageModelOption {
+function modelToOption(model: ProviderModelInfo): ImageModelOption {
   return {
     modelId: model.modelId,
     displayName: model.nickname || model.modelId,
   }
 }
 
-function mergeImageModels(remoteModels: ImageModelOption[], manualModels: ImageModelOption[]): ImageModelOption[] {
+function mergeImageModels(
+  providerModels: ProviderModelInfo[],
+  configuredModels: ProviderModelInfo[]
+): ImageModelOption[] {
   const modelsById = new Map<string, ImageModelOption>()
-  for (const model of remoteModels) {
-    modelsById.set(model.modelId, model)
-  }
-  for (const model of manualModels) {
-    modelsById.set(model.modelId, {
-      ...modelsById.get(model.modelId),
-      ...model,
-    })
+  for (const model of [...providerModels, ...configuredModels]) {
+    if (model.type === 'image') {
+      modelsById.set(model.modelId, modelToOption(model))
+    }
   }
   return [...modelsById.values()]
-}
-
-export function useProviderImageModels(provider: ModelProviderEnum, enabled: boolean): ImageModelOption[] {
-  const language = useLanguage()
-
-  const { data } = useQuery({
-    queryKey: ['provider-image-models', provider, language],
-    enabled,
-    staleTime: 3600 * 1000,
-    queryFn: async () => {
-      const manifest = await getModelManifest({
-        aiProvider: provider,
-        language,
-      })
-      return manifest.imageModels.map(remoteImageModelToOption)
-    },
-  })
-
-  return data || []
 }
 
 export function useImageModelGroups(): ImageModelGroup[] {
   const { providers } = useProviders()
   const providerSettingsMap = useSettingsStore((state) => state.providers)
 
-  const openAIProvider = providers.find((p) => p.id === ModelProviderEnum.OpenAI)
-  const geminiProvider = providers.find((p) => p.id === ModelProviderEnum.Gemini)
-  const customGeminiProviders = providers.filter((p) => p.isCustom && p.type === ModelProviderType.Gemini)
-
-  const openAIImageModels = useProviderImageModels(ModelProviderEnum.OpenAI, !!openAIProvider)
-  const geminiImageModels = useProviderImageModels(
-    ModelProviderEnum.Gemini,
-    !!geminiProvider || customGeminiProviders.length > 0
-  )
-
   return useMemo(() => {
     const groups: ImageModelGroup[] = []
+    const imageProviders = providers.filter(
+      (provider) =>
+        provider.id === ModelProviderEnum.OpenAI ||
+        provider.id === ModelProviderEnum.Gemini ||
+        (provider.isCustom && provider.type === ModelProviderType.Gemini)
+    )
 
-    if (geminiProvider) {
-      const manualModels = (providerSettingsMap?.[geminiProvider.id]?.models || [])
-        .filter((model) => model.type === 'image')
-        .map(manualImageModelToOption)
-      const models = mergeImageModels(geminiImageModels, manualModels)
-      if (models.length > 0) {
-        groups.push({
-          label: geminiProvider.name,
-          providerId: geminiProvider.id,
-          models,
-        })
-      }
-    }
-
-    for (const provider of customGeminiProviders) {
-      const manualModels = (providerSettingsMap?.[provider.id]?.models || [])
-        .filter((model) => model.type === 'image')
-        .map(manualImageModelToOption)
-      const models = mergeImageModels(geminiImageModels, manualModels)
+    for (const provider of imageProviders) {
+      const configuredModels = providerSettingsMap?.[provider.id]?.models || []
+      const models = mergeImageModels(provider.models || [], configuredModels)
       if (models.length > 0) {
         groups.push({
           label: provider.name,
           providerId: provider.id,
-          isCustom: true,
-          models,
-        })
-      }
-    }
-
-    if (openAIProvider) {
-      const manualModels = (providerSettingsMap?.[openAIProvider.id]?.models || [])
-        .filter((model) => model.type === 'image')
-        .map(manualImageModelToOption)
-      const models = mergeImageModels(openAIImageModels, manualModels)
-      if (models.length > 0) {
-        groups.push({
-          label: openAIProvider.name,
-          providerId: openAIProvider.id,
+          isCustom: provider.isCustom,
           models,
         })
       }
     }
 
     return groups
-  }, [
-    openAIProvider,
-    geminiProvider,
-    customGeminiProviders,
-    providerSettingsMap,
-
-    openAIImageModels,
-    geminiImageModels,
-  ])
+  }, [providers, providerSettingsMap])
 }
