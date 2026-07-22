@@ -6,6 +6,12 @@ All notable changes to the Community Edition fork are documented here.
 
 ### Changed
 
+- Added a GitHub Actions installer workflow for a signed Android release APK, Windows x64 NSIS, and Linux x86_64 AppImage.
+- Added dated `rolling-YYYYMMDD` GitHub Release publishing and a moving `latest` tag after all platform builds pass.
+- Added the Capacitor configuration needed to generate the Android project in CI.
+- Standardized the Electron and Android application ID on `com.chatbox.app` and added a CI assertion for the generated Android package.
+- Aligned the root and packaged-app npm metadata on `com.chatbox.app` while keeping the display name `Chatbox`.
+- Removed the missing custom Windows signing hook so unsigned CI packaging is deterministic.
 - Converted the application to a BYOK-only client with no first-party Chatbox AI model provider.
 - Removed account sign-in, license activation, purchase, subscription, premium gating, and marketplace flows.
 - Removed remote configuration, server-driven onboarding/dialogs, hosted artifact previews, and Chatbox API client infrastructure.

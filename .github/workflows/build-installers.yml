@@ -1,0 +1,257 @@
+name: Build Installers
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-installers-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: true
+  DO_NOT_TRACK: "1"
+  npm_config_update_notifier: "false"
+
+jobs:
+  android-apk:
+    name: Android APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.17.0
+          run_install: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.12.0
+          cache: pnpm
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Android web assets
+        run: pnpm exec cross-env CHATBOX_BUILD_TARGET=mobile_app CHATBOX_BUILD_PLATFORM=android electron-vite build
+
+      - name: Remove production source maps
+        run: find release/app/dist/renderer -type f -name '*.map' -delete
+
+      - name: Generate and synchronize Android project
+        run: |
+          pnpm exec cap add android
+          pnpm exec cap sync android
+
+      - name: Verify Android app ID
+        run: |
+          node -e "const config = require('./android/app/src/main/assets/capacitor.config.json'); if (config.appId !== 'com.chatbox.app') throw new Error('Unexpected Android app ID: ' + config.appId)"
+          grep -Eq 'namespace[[:space:]]+"com\.chatbox\.app"' android/app/build.gradle
+          grep -Eq 'applicationId[[:space:]]+"com\.chatbox\.app"' android/app/build.gradle
+
+      - name: Validate Android signing secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          : "${ANDROID_KEYSTORE_BASE64:?ANDROID_KEYSTORE_BASE64 secret is required}"
+          : "${ANDROID_KEYSTORE_PASSWORD:?ANDROID_KEYSTORE_PASSWORD secret is required}"
+          : "${ANDROID_KEY_ALIAS:?ANDROID_KEY_ALIAS secret is required}"
+          : "${ANDROID_KEY_PASSWORD:?ANDROID_KEY_PASSWORD secret is required}"
+
+      - name: Build release APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Sign and stage release APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          mkdir -p release/artifacts
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > release/artifacts/android-release.keystore
+          APKSIGNER="$(compgen -G "$ANDROID_HOME/build-tools/*/apksigner" | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" sign \
+            --ks release/artifacts/android-release.keystore \
+            --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+            --key-pass env:ANDROID_KEY_PASSWORD \
+            --out release/artifacts/Chatbox-Android-release.apk \
+            android/app/build/outputs/apk/release/app-release-unsigned.apk
+          "$APKSIGNER" verify --verbose release/artifacts/Chatbox-Android-release.apk
+          rm release/artifacts/android-release.keystore
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Chatbox-Android-APK
+          path: release/artifacts/Chatbox-Android-release.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  windows-installer:
+    name: Windows Installer
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.17.0
+          run_install: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.12.0
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build application
+        run: pnpm run build
+
+      - name: Build unsigned Windows installer
+        run: pnpm exec electron-builder build --publish never --win nsis --x64
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Chatbox-Windows-x64
+          path: release/build/*.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  linux-appimage:
+    name: Linux AppImage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.17.0
+          run_install: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.12.0
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build application
+        run: pnpm run build
+
+      - name: Build Linux AppImage
+        run: pnpm exec electron-builder build --publish never --linux AppImage --x64
+
+      - name: Upload Linux AppImage
+        uses: actions/upload-artifact@v4
+        with:
+          name: Chatbox-Linux-x86_64-AppImage
+          path: release/build/*.AppImage
+          if-no-files-found: error
+          retention-days: 14
+
+  publish-release:
+    name: Publish Rolling Release
+    needs:
+      - android-apk
+      - windows-installer
+      - linux-appimage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: Chatbox-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Set release date
+        id: release-date
+        run: echo "date=$(date +%Y%m%d)" >> "$GITHUB_OUTPUT"
+
+      - name: Move rolling and latest tags to this build
+        uses: actions/github-script@v7
+        env:
+          RELEASE_TAG: rolling-${{ steps.release-date.outputs.date }}
+        with:
+          script: |
+            const owner = context.repo.owner
+            const repo = context.repo.repo
+            const tags = [process.env.RELEASE_TAG, 'latest']
+
+            for (const tag of tags) {
+              const ref = `tags/${tag}`
+              try {
+                await github.rest.git.updateRef({
+                  owner,
+                  repo,
+                  ref,
+                  sha: context.sha,
+                  force: true,
+                })
+              } catch (error) {
+                if (error.status !== 404) throw error
+                await github.rest.git.createRef({
+                  owner,
+                  repo,
+                  ref: `refs/${ref}`,
+                  sha: context.sha,
+                })
+              }
+            }
+
+      - name: Create or update dated release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: rolling-${{ steps.release-date.outputs.date }}
+          target_commitish: ${{ github.sha }}
+          name: Release ${{ steps.release-date.outputs.date }}
+          files: release-assets/*
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+          make_latest: true

@@ -1,6 +1,6 @@
 {
-  "name": "xyz.chatboxapp.ce",
-  "productName": "xyz.chatboxapp.ce",
+  "name": "com.chatbox.app",
+  "productName": "Chatbox",
   "version": "1.21.1",
   "description": "A desktop client for multiple cutting-edge AI models",
   "author": {

@@ -1,6 +1,6 @@
 {
-  "name": "xyz.chatboxapp.ce",
-  "productName": "xyz.chatboxapp.ce",
+  "name": "com.chatbox.app",
+  "productName": "Chatbox",
   "version": "0.0.1",
   "engines": {
     "node": ">=22.12.0 <25.0.0",

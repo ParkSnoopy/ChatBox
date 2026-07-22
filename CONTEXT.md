@@ -27,7 +27,8 @@ Vocabulary and concept map for the Chatbox (Community Edition) codebase. When th
 - `artifact`: rendered code/document preview panel, `Artifact.tsx` + `ArtifactPreview.tsx` modal.
 - `settings store`: `settingsStore.ts` + `settingActions.ts` — global app settings (providers, display, shortcuts). Per-session overrides are `SessionSettings` on the session itself.
 - `migration`: store schema upgrades on app update. `src/renderer/stores/migration.ts` (renderer stores), `src/main/legacy-database-migration.ts` (must run before `app` init in main — import order matters, see top of `src/main/main.ts`).
-- `CE`: Community Edition. Package name `xyz.chatboxapp.ce`, desktop app ID `com.chatbox.app`. It is BYOK-only: there is no Chatbox account, license, purchase flow, premium gate, first-party model provider, or telemetry service.
+- `CE`: Community Edition. npm package name and desktop/mobile app ID are `com.chatbox.app`; the human-facing product name is `Chatbox`. It is BYOK-only: there is no Chatbox account, license, purchase flow, premium gate, first-party model provider, or telemetry service.
+- `installer workflow`: `.github/workflows/build-installers.yml`; manually dispatched or triggered by a `v*` tag. It builds a signed Android release APK, unsigned Windows x64 NSIS installer, and Linux x86_64 AppImage, then attaches them to the dated `rolling-YYYYMMDD` GitHub Release and moves `latest` to the build commit.
 
 ## Project Concepts
 
