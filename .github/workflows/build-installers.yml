@@ -246,7 +246,7 @@ jobs:
           echo "date=$(date +%Y%m%d)" >> "$GITHUB_OUTPUT"
           echo "base_tag=v${version}" >> "$GITHUB_OUTPUT"
 
-      - name: Move rolling and latest tags to this build
+      - name: Create or move rolling and latest tags to this build
         uses: actions/github-script@v9
         env:
           RELEASE_TAG: rolling-${{ steps.release-date.outputs.date }}
@@ -259,6 +259,7 @@ jobs:
             for (const tag of tags) {
               const ref = `tags/${tag}`
               try {
+                await github.rest.git.getRef({ owner, repo, ref })
                 await github.rest.git.updateRef({
                   owner,
                   repo,
