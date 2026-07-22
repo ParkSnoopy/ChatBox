@@ -74,5 +74,5 @@ extraResources:
 
 publish:
   - provider: github
-    owner: chatboxai
-    repo: chatbox
+    owner: ParkSnoopy
+    repo: ChatBox

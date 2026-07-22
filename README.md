@@ -15,27 +15,20 @@
 </p>
 
 <p align="center">
-<a href="https://github.com/chatboxai/chatbox/releases" target="_blank">
-<img alt="macOS" src="https://img.shields.io/badge/-macOS-black?style=flat-square&logo=apple&logoColor=white" />
-</a>
-<a href="https://github.com/chatboxai/chatbox/releases" target="_blank">
+<a href="https://github.com/ParkSnoopy/ChatBox/releases" target="_blank">
 <img alt="Windows" src="https://img.shields.io/badge/-Windows-blue?style=flat-square&logo=windows&logoColor=white" />
 </a>
-<a href="https://github.com/chatboxai/chatbox/releases" target="_blank">
+<a href="https://github.com/ParkSnoopy/ChatBox/releases" target="_blank">
 <img alt="Linux" src="https://img.shields.io/badge/-Linux-yellow?style=flat-square&logo=linux&logoColor=white" />
 </a>
-<a href="https://github.com/chatboxai/chatbox/releases" target="_blank">
-<img alt="Downloads" src="https://img.shields.io/github/downloads/chatboxai/chatbox/total.svg?style=flat" />
+<a href="https://github.com/ParkSnoopy/ChatBox/releases" target="_blank">
+<img alt="Downloads" src="https://img.shields.io/github/downloads/ParkSnoopy/ChatBox/total.svg?style=flat" />
 </a>
 <a href="#features">
 <img alt="Privacy" src="https://img.shields.io/badge/-Local%20First-green?style=flat-square&logo=shield&logoColor=white" />
 </a>
 </p>
 
-<p align="center">
-<a href="https://www.producthunt.com/posts/chatbox?utm_source=badge-featured&utm_medium=badge&utm_souce=badge-chatbox" target="_blank"><img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=429547&theme=light" alt="Chatbox - Better&#0032;UI&#0032;&#0038;&#0032;Desktop&#0032;App&#0032;for&#0032;ChatGPT&#0044;&#0032;Claude&#0032;and&#0032;other&#0032;LLMs&#0046; | Product Hunt" style="width: 150px; height: 30px;" width="100" height="40" /></a>
-<a href="https://trendshift.io/repositories/14871" target="_blank"><img src="https://trendshift.io/api/badge/repositories/14871" alt="chatboxai%2Fchatbox | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
-</p>
 
 <p align="center">
   <a href="./doc/statics/snapshot_light.png">
@@ -62,77 +55,20 @@
 
 This is the repository for the Chatbox Community Edition, open-sourced under the GPLv3 license.
 
-[Chatbox is going open-source Again!](https://github.com/chatboxai/chatbox/issues/2266)
-
-We regularly sync code from the pro repo to this repo, and vice versa.
+This fork is BYOK-only and has no account, subscription, premium gate, telemetry, or first-party model service.
 
 ## Download
 
-### Desktop
+Download current Community Edition builds from [GitHub Releases](https://github.com/ParkSnoopy/ChatBox/releases):
 
-<table style="width: 100%">
-  <tr>
-    <td width="25%" align="center">
-      <b>Windows</b>
-    </td>
-    <td width="25%" align="center" colspan="2">
-      <b>MacOS</b>
-    </td>
-    <td width="25%" align="center">
-      <b>Linux</b>
-    </td>
-  </tr>
-  <tr style="text-align: center">
-    <td align="center" valign="middle">
-      <a href='https://chatboxai.app/?c=download-windows'>
-        <img src='./doc/statics/windows.png' style="height:24px; width: 24px" />
-        <br />
-        <b>Setup.exe</b>
-      </a>
-    </td>
-    <td align="center" valign="middle">
-      <a href='https://chatboxai.app/?c=download-mac-intel'>
-        <img src='./doc/statics/mac.png' style="height:24px; width: 24px" />
-        <br />
-        <b>Intel</b>
-      </a>
-    </td>
-    <td align="center" valign="middle">
-      <a href='https://chatboxai.app/?c=download-mac-aarch'>
-        <img src='./doc/statics/mac.png' style="height:24px; width: 24px" />
-        <br />
-        <b style="white-space: nowrap;">Apple Silicon</b>
-      </a>
-    </td>
-    <td align="center" valign="middle">
-      <a href='https://chatboxai.app/?c=download-linux'>
-        <img src='./doc/statics/linux.png' style="height:24px; width: 24px" />
-        <br />
-        <b>AppImage</b>
-      </a>
-    </td>
-  </tr>
-</table>
-
-### iOS/Android
-
-<a href='https://apps.apple.com/app/chatbox-ai/id6471368056' style='margin-right: 4px'>
-<img src='./doc/statics/app_store.webp' style="height:38px;" />
-</a>
-<a href='https://play.google.com/store/apps/details?id=com.chatbox.app' style='margin-right: 4px'>
-<img src='./doc/statics/google_play.png' style="height:38px;" />
-</a>
-<a href='https://chatboxai.app/install?download=android_apk' style='margin-right: 4px; display: inline-flex; justify-content: center'>
-<img src='./doc/statics/android.png' style="height:28px; display: inline-block" />
-.APK
-</a>
-
-For more information: [chatboxai.app](https://chatboxai.app/)
+- Windows x64 portable ZIP
+- Linux x86_64 AppImage
+- Android ARM release APKs
 
 ## Quick Start
 
 ### For End Users
-1. Download the appropriate installer for your platform from the [releases page](https://github.com/chatboxai/chatbox/releases)
+1. Download the appropriate package for your platform from the [releases page](https://github.com/ParkSnoopy/ChatBox/releases)
 2. Install and launch Chatbox
 3. Configure your AI provider (OpenAI, Claude, etc.) in settings
 4. Start chatting!
@@ -237,7 +173,7 @@ For more information: [chatboxai.app](https://chatboxai.app/)
 We welcome contributions from the community! Here's how you can help make Chatbox better:
 
 ### 🐛 Reporting Issues
-- Use [GitHub Issues](https://github.com/chatboxai/chatbox/issues) to report bugs or request features
+- Use [GitHub Issues](https://github.com/ParkSnoopy/ChatBox/issues) to report bugs or request features
 - Before creating a new issue, please search existing issues to avoid duplicates
 - Provide detailed information including steps to reproduce, expected behavior, and screenshots if applicable
 
@@ -262,7 +198,7 @@ Help make Chatbox accessible to more people by contributing translations:
 ### 🌟 Other Ways to Contribute
 - Star the repository to show your support
 - Share Chatbox with others
-- Answer questions in [GitHub Discussions](https://github.com/chatboxai/chatbox/discussions)
+- Answer questions in [GitHub Discussions](https://github.com/ParkSnoopy/ChatBox/discussions)
 - Provide feedback and suggestions
 
 **Thank you for contributing! 🙏**
@@ -281,7 +217,7 @@ Before you begin, ensure you have the following installed:
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/chatboxai/chatbox.git
+   git clone https://github.com/ParkSnoopy/ChatBox.git
    cd chatbox
    ```
 
@@ -342,11 +278,11 @@ chatbox/
 
 ## Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=chatboxai/chatbox&type=Date)](https://star-history.com/#chatboxai/chatbox&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=ParkSnoopy/ChatBox&type=Date)](https://star-history.com/#ParkSnoopy/ChatBox&Date)
 
 ## Contact
 
-[Email](mailto:hi@chatboxai.com)
+[GitHub Issues](https://github.com/ParkSnoopy/ChatBox/issues)
 
 ## License
 

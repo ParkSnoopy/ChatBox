@@ -655,6 +655,9 @@ importers:
       '@libsql/client':
         specifier: '0.17'
         version: 0.17.4
+      officeparser:
+        specifier: '7'
+        version: 7.3.0(encoding@0.1.13)
 
 packages:
 

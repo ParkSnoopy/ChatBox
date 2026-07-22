@@ -166,7 +166,7 @@ const SessionSettingsModal = NiceModal.create(
         trapFocus={false}
         // fullWidth
       >
-        <div style={{ maxHeight: '60vh', overflowY: 'auto', overflowX: 'hidden' }}>
+        <div className="pr-sm" style={{ maxHeight: '60vh', overflowY: 'auto', overflowX: 'hidden' }}>
           <Stack>
             <FileButton
               accept="image/png,image/jpeg"

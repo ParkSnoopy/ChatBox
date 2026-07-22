@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sandbox-runtime": "0.0",
-    "@libsql/client": "0.17"
+    "@libsql/client": "0.17",
+    "officeparser": "7"
   }
 }

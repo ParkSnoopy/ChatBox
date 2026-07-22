@@ -8,8 +8,8 @@ import './legacy-database-migration'
  * through IPC.
  */
 
-import fs from 'node:fs'
 import { randomUUID } from 'node:crypto'
+import fs from 'node:fs'
 import { app, BrowserWindow, dialog, globalShortcut, ipcMain, Menu, nativeTheme, session, shell, Tray } from 'electron'
 import electronDebug from 'electron-debug'
 import log from 'electron-log/main'
@@ -23,12 +23,13 @@ import { AppUpdater } from './app-updater'
 import * as autoLauncher from './autoLauncher'
 import { handleDeepLink } from './deeplinks'
 import { parseFile } from './file-parser'
-import { readability } from './readability'
 import Locale from './locales'
 import * as mcpIpc from './mcp/ipc-stdio-transport'
 import MenuBuilder from './menu'
 import { registerOAuthHandlers } from './oauth'
+import { getPdfPageSize } from './pdf-export'
 import * as proxy from './proxy'
+import { readability } from './readability'
 import { registerSandboxHandlers } from './sandbox'
 import { registerSkillsHandlers } from './skills'
 import {
@@ -853,16 +854,12 @@ ipcMain.handle('export:print-to-pdf', async (_event, html: string, filename: str
       'document.fonts && document.fonts.ready ? document.fonts.ready.then(() => document.body.scrollHeight) : document.body.scrollHeight'
     )
     const contentHeight: number = await win.webContents.executeJavaScript('document.body.scrollHeight')
-    // Chromium page sizes are in microns. A4 width keeps text measure readable;
-    // height follows the content so everything stays on one continuous page.
-    const MICRONS_PER_INCH = 25400
-    const A4_WIDTH_MICRONS = 8.27 * MICRONS_PER_INCH
-    const pxToMicrons = (px: number) => (px / 96) * MICRONS_PER_INCH
-    const heightMicrons = Math.min(Math.max(pxToMicrons(contentHeight + 80), A4_WIDTH_MICRONS), 100 * MICRONS_PER_INCH)
+    // Electron printToPDF expects custom dimensions in inches. A4 width keeps
+    // text readable; height follows content so the export stays continuous.
     const pdf = await win.webContents.printToPDF({
       printBackground: true,
       preferCSSPageSize: false,
-      pageSize: { width: A4_WIDTH_MICRONS, height: heightMicrons },
+      pageSize: getPdfPageSize(contentHeight),
       margins: { marginType: 'none' },
     })
     const result = await dialog.showSaveDialog({

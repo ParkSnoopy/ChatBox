@@ -3,8 +3,8 @@ name: Build Installers
 on:
   workflow_dispatch:
   push:
-    tags:
-      - "v*"
+    branches:
+      - chatbox-ce
 
 permissions:
   contents: read
@@ -205,13 +205,31 @@ jobs:
           version="$(node -p "require('./release/app/package.json').version")"
           appimages=(release/build/*.AppImage)
           test "${#appimages[@]}" -eq 1
-          mv -- "${appimages[0]}" "release/build/v${version}-x86_64-unknown-linux-gnu.AppImage"
+          old_name="$(basename -- "${appimages[0]}")"
+          new_name="v${version}-x86_64-unknown-linux-gnu.AppImage"
+          mv -- "${appimages[0]}" "release/build/${new_name}"
+          test -f release/build/latest-linux.yml
+          OLD_NAME="$old_name" NEW_NAME="$new_name" node -e '
+            const fs = require("node:fs")
+            const path = "release/build/latest-linux.yml"
+            const metadata = fs.readFileSync(path, "utf8").replaceAll(process.env.OLD_NAME, process.env.NEW_NAME)
+            if (!metadata.includes(process.env.NEW_NAME) || metadata.includes(process.env.OLD_NAME)) process.exit(1)
+            fs.writeFileSync(path, metadata)
+          '
 
       - name: Upload Linux AppImage
         uses: actions/upload-artifact@v7
         with:
           path: release/build/v*-x86_64-unknown-linux-gnu.AppImage
           archive: false
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Linux update metadata
+        uses: actions/upload-artifact@v7
+        with:
+          name: Chatbox-Linux-Update-Metadata
+          path: release/build/latest-linux.yml
           if-no-files-found: error
           retention-days: 14
 
@@ -309,7 +327,9 @@ jobs:
           tag_name: rolling-${{ steps.release-date.outputs.date }}
           target_commitish: ${{ github.sha }}
           name: Release ${{ steps.release-date.outputs.date }}
-          files: release-assets/v*
+          files: |
+            release-assets/v*
+            release-assets/latest-linux.yml
           fail_on_unmatched_files: true
           generate_release_notes: true
           make_latest: true

@@ -11,6 +11,12 @@ All notable changes to the Community Edition fork are documented here.
 
 ### Fix
 
+- Restore packaged Office/PDF parsing by reproducibly shipping OfficeParser and its optional native canvas dependency outside the main bundle; lazy parser loading no longer evaluates PDF.js during application startup or crashes with `DOMMatrix is not defined`.
+- Generate desktop PDF exports with Electron's documented inch-based custom page dimensions instead of passing micron values as inches, which caused Chromium's print compositor to reject every export.
+- Check the Community Edition repository for updates and publish matching `latest-linux.yml` metadata with rolling Linux releases on every push to `chatbox-ce` instead of querying ChatboxAI releases and receiving a 404.
+- Add breathing room between Conversation Settings controls and the right-side scrollbar.
+- Point Community Edition download, support, clone, and release documentation at this repository instead of upstream commercial distribution.
+- Keep packaged production dependencies outside Vitest discovery so dependency source tests do not contaminate the application suite after packaging.
 - Boot the packaged desktop app again: bundle all pure-JS runtime dependencies into the production main bundle instead of silently externalizing every root dependency (electron-vite v5 default), which shipped an AppImage missing ~19 modules (`electron-log`, `electron-store`, `electron-updater`, `lodash`, …) and crashed at startup with `Cannot find module 'electron-log/main'`. Only `@libsql/client` and `@anthropic-ai/sandbox-runtime` remain external, matching `release/app/package.json`. A build-time guard in `electron.vite.config.ts` (unresolved-import hard error) and a packaging-time check in `ensure-app-deps.cjs` now fail loudly if an undeclared external ever slips back in.
 - Keep sidebar and main workspace geometry within the viewport so centered chat content and composer controls do not overflow beside the fixed drawer.
 - Restore clean TanStack Router code generation under the Electron renderer root and keep copilot search in the generated route tree.
