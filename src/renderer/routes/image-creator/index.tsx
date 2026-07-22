@@ -13,7 +13,7 @@ import {
   UnstyledButton,
 } from '@mantine/core'
 import type { ImageGeneration, ImageGenerationModel } from '@shared/types'
-import { ModelProviderEnum } from '@shared/types'
+
 import {
   IconArrowUp,
   IconAspectRatio,
@@ -47,7 +47,7 @@ import {
   useImageGenerationRecord,
 } from '@/stores/imageGenerationStore'
 import { queryClient } from '@/stores/queryClient'
-import { settingsStore, useSettingsStore } from '@/stores/settingsStore'
+import { useSettingsStore } from '@/stores/settingsStore'
 import * as toastActions from '@/stores/toastActions'
 import { getHomeWelcomeCardMode } from '@/utils/homeWelcomeCard'
 import {
@@ -229,7 +229,7 @@ function ImageCreatorPage() {
   const tempUploadKeysRef = useRef<Set<string>>(new Set())
   const [showHistory, setShowHistory] = useState(true)
   const [showMobileHistory, setShowMobileHistory] = useState(false)
-  const [selectedProvider, setSelectedProvider] = useState<string>(ModelProviderEnum.ChatboxAI)
+  const [selectedProvider, setSelectedProvider] = useState<string>('')
   const [selectedModel, setSelectedModel] = useState<string>('')
   const [selectedRatio, setSelectedRatio] = useState<string>('auto')
   const [showModelDrawer, setShowModelDrawer] = useState(false)
@@ -358,11 +358,6 @@ function ImageCreatorPage() {
       return
     }
 
-    if (selectedProvider === ModelProviderEnum.ChatboxAI && !settingsStore.getState().licenseKey) {
-      toastActions.add(t('Please log in to Chatbox AI first'))
-      return
-    }
-
     try {
       // Collect all unique source record IDs from reference images (DAG support)
       const parentIds = [
@@ -395,11 +390,6 @@ function ImageCreatorPage() {
       if (isCurrentlyGenerating) return
       if (!selectedModel) {
         toastActions.add(t('Please select a model'))
-        return
-      }
-
-      if (selectedProvider === ModelProviderEnum.ChatboxAI && !settingsStore.getState().licenseKey) {
-        toastActions.add(t('Please log in to Chatbox AI first'))
         return
       }
 
@@ -485,9 +475,6 @@ function ImageCreatorPage() {
       const providerModel = providerModels.find((item) => item.modelId === model.modelId)
       const modelName = imageModel?.displayName || providerModel?.nickname || model.modelId || 'Image'
 
-      if (model.provider === ModelProviderEnum.ChatboxAI) {
-        return modelName
-      }
       const providerName = group?.label || provider?.name || model.provider
       return `${providerName} - ${modelName}`
     },
@@ -506,10 +493,6 @@ function ImageCreatorPage() {
     (model: ImageGenerationModel) => {
       const legacyName = HISTORY_IMAGE_MODEL_DISPLAY_NAMES[model.modelId]
       if (!legacyName) return getImageModelDisplayName(model)
-
-      if (model.provider === ModelProviderEnum.ChatboxAI) {
-        return legacyName
-      }
 
       const group = imageModelGroups.find((item) => item.providerId === model.provider)
       const provider = providers.find((item) => item.id === model.provider)

@@ -1,7 +1,7 @@
 import { BaseError } from '@shared/models/errors'
 import { getModel } from '@shared/providers'
 import type { ImageGeneration, ImageGenerationModel } from '@shared/types'
-import { ModelProviderEnum } from '@shared/types'
+
 import { createModelDependencies } from '@/adapters'
 import { getLogger } from '@/lib/utils'
 import {
@@ -35,10 +35,6 @@ function getLicenseKey(): string {
     throw new Error('License key is required for image generation')
   }
   return licenseKey
-}
-
-function shouldUseAsyncPath(provider: string): boolean {
-  return provider === ModelProviderEnum.ChatboxAI
 }
 
 function getErrorRecordUpdate(
@@ -109,7 +105,7 @@ export async function createAndGenerate(params: GenerateImageParams): Promise<st
   store.setCurrentRecordId(record.id)
   queryClient.setQueryData([IMAGE_GEN_QUERY_KEY, record.id], record)
 
-  const generateFn = shouldUseAsyncPath(params.model.provider) ? generateImages : generateImagesDirect
+  const generateFn = generateImagesDirect
   void generateFn(record.id, params).finally(() => {
     imageGenerationStore.getState().setCurrentGeneratingId(null)
     queryClient.invalidateQueries({ queryKey: [IMAGE_GEN_LIST_QUERY_KEY] })
@@ -473,7 +469,7 @@ export async function retryGeneration(recordId: string): Promise<void> {
     aspectRatio: record.aspectRatio,
   }
 
-  const generateFn = shouldUseAsyncPath(params.model.provider) ? generateImages : generateImagesDirect
+  const generateFn = generateImagesDirect
   void generateFn(recordId, params).finally(() => {
     imageGenerationStore.getState().setCurrentGeneratingId(null)
     queryClient.invalidateQueries({ queryKey: [IMAGE_GEN_LIST_QUERY_KEY] })

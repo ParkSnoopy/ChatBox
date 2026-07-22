@@ -20,12 +20,8 @@ const ProviderSpotlight: FC<{
   const { t } = useTranslation()
 
   const actions = useMemo<SpotlightActionGroupData[]>(() => {
-    const featured = allSystemProviders.filter(
-      (p) => FEATURED_PROVIDER_IDS.includes(p.id) && p.id !== ModelProviderEnum.ChatboxAI
-    )
-    const others = allSystemProviders.filter(
-      (p) => !FEATURED_PROVIDER_IDS.includes(p.id) && p.id !== ModelProviderEnum.ChatboxAI
-    )
+    const featured = allSystemProviders.filter((p) => FEATURED_PROVIDER_IDS.includes(p.id))
+    const others = allSystemProviders.filter((p) => !FEATURED_PROVIDER_IDS.includes(p.id))
 
     const quickActions: SpotlightActionData[] = [
       {

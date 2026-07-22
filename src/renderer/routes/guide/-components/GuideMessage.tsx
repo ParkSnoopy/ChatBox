@@ -11,15 +11,7 @@ import Markdown from '@/components/Markdown'
 import { cn } from '@/lib/utils'
 import type { UserLicense } from '@/packages/remote'
 import type { GuideToolPart, GuideUIMessage, UserType } from '../-hooks/useGuideSession'
-import {
-  FreeTrialLink,
-  LoginButton,
-  NewChatButton,
-  NewChatTip,
-  ProviderSettingsButton,
-  ViewLicenseButton,
-} from './ActionButton'
-import { ClaimWaitingCard } from './ClaimWaitingCard'
+import { NewChatButton, NewChatTip, ProviderSettingsButton } from './ActionButton'
 import { SuggestedQuestions } from './SuggestedQuestions'
 import { UserTypeCards } from './UserTypeCards'
 
@@ -59,10 +51,8 @@ function ToolPartRenderer({
       return <UserTypeCards onSelect={onSelectUserType} disabled={disabled} />
 
     case 'show_login_button':
-      if (!onLoginSuccess) return null
-      return <LoginButton onLoginSuccess={onLoginSuccess} />
-
     case 'show_provider_settings_button':
+    case 'show_view_license_button':
       return <ProviderSettingsButton />
 
     case 'show_new_chat_button': {
@@ -73,20 +63,12 @@ function ToolPartRenderer({
     case 'show_new_chat_tip':
       return <NewChatTip />
 
-    case 'show_view_license_button':
-      return <ViewLicenseButton />
-
     case 'show_suggested_questions':
       if (!onQuestionClick) return null
       return <SuggestedQuestions onQuestionClick={onQuestionClick} disabled={disabled} />
 
     case 'show_free_trial_link':
-      return <FreeTrialLink onAfterClick={onClaimStart} />
-
     case 'show_claim_waiting':
-      if (!onClaimDetected) return null
-      return <ClaimWaitingCard onClaimDetected={onClaimDetected} />
-
     case 'mark_completed':
     case 'activate_license':
       // These are side effect tools, no UI to render
