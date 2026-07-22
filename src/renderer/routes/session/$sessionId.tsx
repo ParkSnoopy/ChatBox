@@ -6,16 +6,16 @@ import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
 import MessageList, { type MessageListRef } from '@/components/chat/MessageList'
-import { ChatboxWelcomeCard } from '@/components/common/ChatboxWelcomeCard'
+
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import InputBox from '@/components/InputBox/InputBox'
 import Header from '@/components/layout/Header'
 import Page from '@/components/layout/Page'
 import ThreadHistoryDrawer from '@/components/session/ThreadHistoryDrawer'
-import { useProviders } from '@/hooks/useProviders'
+
 import { defaultSessionsForCN, defaultSessionsForEN } from '@/packages/initial_data'
 import * as remote from '@/packages/remote'
-import { useAuthInfoStore } from '@/stores/authInfoStore'
+
 import { updateSession as updateSessionStore, useSession } from '@/stores/chatStore'
 import { lastUsedModelStore } from '@/stores/lastUsedModelStore'
 import * as scrollActions from '@/stores/scrollActions'
@@ -23,7 +23,6 @@ import { modifyMessage, removeCurrentThread, startNewThread, submitNewUserMessag
 import { getAllMessageList } from '@/stores/sessionHelpers'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { useUIStore } from '@/stores/uiStore'
-import { getHomeWelcomeCardMode } from '@/utils/homeWelcomeCard'
 
 export const Route = createFileRoute('/session/$sessionId')({
   component: RouteComponent,
@@ -38,23 +37,13 @@ function RouteComponent() {
   const { sessionId: currentSessionId } = Route.useParams()
   const navigate = useNavigate()
   const { session: currentSession, isFetching } = useSession(currentSessionId)
-  const { providers } = useProviders()
-  const hasLicense = useSettingsStore((s) => Boolean(s.licenseKey))
-  const hasExpiredLicense = useSettingsStore((s) => s.hasExpiredLicense)
-  const isLoggedIn = useAuthInfoStore((s) => Boolean(s.accessToken && s.refreshToken))
+
   const widthFull = useUIStore((s) => s.widthFull)
   const setLastUsedChatModel = useStore(lastUsedModelStore, (state) => state.setChatModel)
   const setLastUsedPictureModel = useStore(lastUsedModelStore, (state) => state.setPictureModel)
-  const welcomeCardMode = useMemo(
-    () => getHomeWelcomeCardMode({ providerCount: providers.length, isLoggedIn, hasLicense, hasExpiredLicense }),
-    [providers.length, isLoggedIn, hasLicense, hasExpiredLicense]
-  )
 
   const currentMessageList = useMemo(() => (currentSession ? getAllMessageList(currentSession) : []), [currentSession])
-  const shouldShowTemplateWelcomeCard = useMemo(
-    () => Boolean(currentSession && builtInTemplateSessionIds.has(currentSession.id) && welcomeCardMode !== 'none'),
-    [currentSession, welcomeCardMode]
-  )
+
   const lastGeneratingMessage = useMemo(
     () => currentMessageList.find((m: Message) => m.generating),
     [currentMessageList]
@@ -198,16 +187,6 @@ function RouteComponent() {
       <MessageList ref={messageListRef} key={`message-list${currentSessionId}`} currentSession={currentSession} />
 
       <Box className="relative">
-        {shouldShowTemplateWelcomeCard && (
-          // absolute — taken out of flow, doesn't affect layout of siblings
-          // bottom: '100%' — positioned right above the parent box's top edge (like a tooltip anchoring upward)
-          <Box className="pointer-events-none absolute left-0 right-0 z-10" style={{ bottom: '100%' }} px="sm" mb="sm">
-            <Box className={widthFull ? 'w-full' : 'max-w-4xl mx-auto'}>
-              <ChatboxWelcomeCard mode={welcomeCardMode} className="pointer-events-auto w-full" />
-            </Box>
-          </Box>
-        )}
-
         {/* <ScrollButtons /> */}
         <ErrorBoundary name="session-inputbox">
           <InputBox

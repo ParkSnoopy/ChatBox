@@ -66,8 +66,7 @@ function GuidePage() {
     stopGeneration,
     selectUserType,
     markGuideCompleted,
-    onClaimStart,
-    onClaimDetected,
+
     handleConfigComplete,
     clearSession,
     debugResetGuide,
@@ -309,10 +308,7 @@ function GuidePage() {
               key={message.id}
               message={message}
               onSelectUserType={selectUserType}
-              onLoginSuccess={markGuideCompleted}
               onQuestionClick={sendMessage}
-              onClaimStart={onClaimStart}
-              onClaimDetected={onClaimDetected}
               isLastMessage={index === messages.length - 1}
             />
           ))}

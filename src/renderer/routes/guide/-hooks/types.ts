@@ -4,17 +4,12 @@
 
 /** Tool part types that can be rendered in the UI */
 export type GuideToolName =
-  | 'show_login_button'
   | 'show_provider_settings_button'
   | 'show_user_type_cards'
   | 'show_new_chat_button'
   | 'show_new_chat_tip'
-  | 'show_view_license_button'
   | 'show_suggested_questions'
-  | 'show_free_trial_link'
-  | 'show_claim_waiting'
   | 'mark_completed'
-  | 'activate_license'
 
 /** A tool part in the message */
 export interface GuideToolPart {
@@ -63,10 +58,7 @@ export interface UseGuideSessionReturn {
   stopGeneration: () => void
   selectUserType: (type: UserType) => void
   markGuideCompleted: () => Promise<void>
-  /** Called when user clicks Claim Free Plan; renders the awaiting card and the polling lifecycle begins inside it. */
-  onClaimStart: () => Promise<void>
-  /** Called by useClaimPolling when a license is detected; activates locally and renders the celebration. */
-  onClaimDetected: (license: import('@/packages/remote').UserLicense) => Promise<void>
+
   handleConfigComplete: () => void
   clearSession: () => void
   debugResetGuide: () => void

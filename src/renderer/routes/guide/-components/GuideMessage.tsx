@@ -50,9 +50,7 @@ function ToolPartRenderer({
       if (!onSelectUserType) return null
       return <UserTypeCards onSelect={onSelectUserType} disabled={disabled} />
 
-    case 'show_login_button':
     case 'show_provider_settings_button':
-    case 'show_view_license_button':
       return <ProviderSettingsButton />
 
     case 'show_new_chat_button': {
@@ -67,10 +65,7 @@ function ToolPartRenderer({
       if (!onQuestionClick) return null
       return <SuggestedQuestions onQuestionClick={onQuestionClick} disabled={disabled} />
 
-    case 'show_free_trial_link':
-    case 'show_claim_waiting':
     case 'mark_completed':
-    case 'activate_license':
       // These are side effect tools, no UI to render
       return null
 
@@ -156,13 +151,12 @@ export function GuideMessage({
                   const toolPart = part as GuideToolPart
                   // Always render certain tools regardless of message position:
                   // - show_user_type_cards: selection state persists
-                  // - show_login_button: maintains its own success state
+
                   // - show_suggested_questions: users can continue clicking questions
                   // Only hide other tools for non-last messages
                   if (
                     !isLastMessage &&
                     toolPart.toolName !== 'show_user_type_cards' &&
-                    toolPart.toolName !== 'show_login_button' &&
                     toolPart.toolName !== 'show_suggested_questions'
                   ) {
                     return null

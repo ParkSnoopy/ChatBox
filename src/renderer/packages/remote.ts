@@ -2,7 +2,7 @@ import { ofetch } from 'ofetch'
 import { z } from 'zod'
 import { getLogger } from '@/lib/utils'
 import platform from '@/platform'
-import { authInfoStore } from '@/stores/authInfoStore'
+
 import {
   CHATBOX_BUILD_CHANNEL,
   USE_BETA_API,
@@ -69,18 +69,11 @@ async function initAuthenticatedAfetch(): Promise<ReturnType<typeof createAuthen
         os: getOS(),
         version: await platform.getVersion(),
       },
-      getTokens: async () => {
-        const tokens = authInfoStore.getState().getTokens()
-        return tokens
+      getTokens: async () => null,
+      refreshTokens: async () => {
+        throw new Error('Chatbox account authentication has been removed')
       },
-      refreshTokens: async (refreshToken: string) => {
-        const result = await refreshAccessToken({ refreshToken })
-        authInfoStore.getState().setTokens(result)
-        return result
-      },
-      clearTokens: async () => {
-        authInfoStore.getState().clearTokens()
-      },
+      clearTokens: async () => {},
     })
     return _authenticatedAfetch
   })()

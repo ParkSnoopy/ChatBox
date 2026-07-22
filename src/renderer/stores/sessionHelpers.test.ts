@@ -4,7 +4,7 @@ const {
   blobStore,
   licenseState,
   licenseActivationState,
-  authTokensState,
+
   sessionRagCapabilityState,
   parserState,
   mockParseFileLocally,
@@ -18,7 +18,7 @@ const {
   const blobs = new Map<string, string>()
   const license = { key: 'licensed-key' as string | undefined }
   const licenseActivation = { method: 'manual' as 'login' | 'manual' | undefined }
-  const authTokens = { hasTokens: true }
+
   const sessionRagCapability = { enabled: true }
   const parser = { type: 'local' as 'local' | 'chatbox-ai' | 'none' | 'mineru' }
 
@@ -26,7 +26,7 @@ const {
     blobStore: blobs,
     licenseState: license,
     licenseActivationState: licenseActivation,
-    authTokensState: authTokens,
+
     sessionRagCapabilityState: sessionRagCapability,
     parserState: parser,
     mockParseFileLocally: vi.fn(),
@@ -73,14 +73,6 @@ vi.mock('./settingActions', () => ({
   isPro: () => Boolean(licenseState.key),
 }))
 
-vi.mock('@/stores/authInfoStore', () => ({
-  authInfoStore: {
-    getState: () => ({
-      getTokens: () =>
-        authTokensState.hasTokens ? { accessToken: 'access-token', refreshToken: 'refresh-token' } : null,
-    }),
-  },
-}))
 
 vi.mock('./settingsStore', () => ({
   settingsStore: {
@@ -154,7 +146,7 @@ describe('preprocessFile local parser fallback', () => {
     blobStore.clear()
     licenseState.key = 'licensed-key'
     licenseActivationState.method = 'manual'
-    authTokensState.hasTokens = true
+
     sessionRagCapabilityState.enabled = true
     parserState.type = 'local'
     mockParseFileLocally.mockReset()
@@ -340,7 +332,7 @@ describe('preprocessFile local parser fallback', () => {
     const parsedContent = 'a'.repeat(256 * 1024 + 1)
     licenseState.key = 'stale-login-license'
     licenseActivationState.method = 'login'
-    authTokensState.hasTokens = false
+
     blobStore.set('local-key', parsedContent)
     mockParseFileLocally.mockResolvedValueOnce({ isSupported: true, key: 'local-key' })
 

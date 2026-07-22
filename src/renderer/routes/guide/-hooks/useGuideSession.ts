@@ -8,9 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { cancelConfetti, confetti } from '@/components/Confetti'
 import { buildChatboxUrl } from '@/packages/remote'
 import platform from '@/platform'
-import { authInfoStore, useAuthInfoStore } from '@/stores/authInfoStore'
 import { onboardingStore, useOnboardingStore } from '@/stores/onboardingStore'
-import * as premiumActions from '@/stores/premiumActions'
 import { settingsStore, useSettingsStore } from '@/stores/settingsStore'
 import { GUIDE_CONFIG } from '../-utils/config'
 import { type GuideMessage, sendGuideMessage } from '../-utils/guideApi'
@@ -65,8 +63,7 @@ export function useGuideSession(): UseGuideSessionReturn {
   const pendingUpdateRef = useRef<number | null>(null)
   /** markGuideCompleted body has run once. */
   const completionTriggeredRef = useRef(false)
-  /** awaiting-card has been pushed once (idempotency for repeated Claim Free Plan clicks). */
-  const claimWaitingShownRef = useRef(false)
+
   /** celebration message has been pushed once (terminal). */
   const celebrationShownRef = useRef(false)
   const greetingInitializedRef = useRef(false)
@@ -76,9 +73,7 @@ export function useGuideSession(): UseGuideSessionReturn {
   const onboardingCompleted = useOnboardingStore((s) => s.completed)
   const language = useSettingsStore((s) => s.language)
   const languageInited = useSettingsStore((s) => s.languageInited)
-  const accessToken = useAuthInfoStore((s) => s.accessToken)
-  const refreshToken = useAuthInfoStore((s) => s.refreshToken)
-  const isLoggedIn = Boolean(accessToken && refreshToken)
+  const isLoggedIn = false
 
   const isLanguageReady = useMemo(
     () => isGuideLanguageReady(languageInited, language, i18n.language),
@@ -421,36 +416,26 @@ Chatbox is an **all-in-one AI chat client** that supports 30+ mainstream models 
       appendFixedMessage(userContent, undefined, 'user')
 
       // Get the response content
-      const responseContent =
-        type === 'novice'
-          ? t(
-              'Great! Chatbox AI is our all-in-one service designed for new users - it works out of the box with no complex setup required.\n\nClick the login button below, then enter your email and verification code in the popup to sign in.'
-            )
-          : t(
-              "Excellent! You're all set to explore on your own.\n\nClick the **Settings** icon in the sidebar, then go to **Model Providers** to configure your API key. If you need help later, just click the Help button in the bottom left corner. Enjoy!"
-            )
+      const responseContent = t(
+        "Excellent! You're all set to configure Chatbox.\n\nOpen **Model Providers** and add the API key for the provider you want to use."
+      )
 
       // Create appropriate tool parts based on selection
       let toolParts: GuideToolPart[] = []
       let shouldShowConfetti = false
 
-      if (type === 'novice') {
-        toolParts = [
-          {
-            type: 'tool-show_login_button',
-            toolCallId: `login-btn-${Date.now()}`,
-            toolName: 'show_login_button',
-            state: 'result',
-            result: { displayed: true },
-          },
-        ]
-        setOnboardingStep('login_flow')
-      } else {
-        // Expert/skip users configure on their own - mark as completed
-        onboardingStore.getState().markCompleted()
-        setOnboardingStep('completed')
-        shouldShowConfetti = true
-      }
+      toolParts = [
+        {
+          type: 'tool-show_provider_settings_button',
+          toolCallId: `provider-settings-${Date.now()}`,
+          toolName: 'show_provider_settings_button',
+          state: 'result',
+          result: { displayed: true },
+        },
+      ]
+      onboardingStore.getState().markCompleted()
+      setOnboardingStep('completed')
+      shouldShowConfetti = true
 
       // Stream assistant response with typing effect
       await streamFixedMessage(responseContent, toolParts)
@@ -479,18 +464,10 @@ Chatbox is an **all-in-one AI chat client** that supports 30+ mainstream models 
     const baseTimestamp = Date.now()
 
     await streamFixedMessage(
-      t(
-        "Awesome, you're all set! You can now start using Chatbox.\n\nClick **New Chat** below to start chatting, or **View License Details** to check your subscription info. If you have more questions, feel free to click the Help button in the bottom left corner anytime. Enjoy!"
-      ),
+      t("Awesome, you're all set! You can now start using Chatbox. Click **New Chat** below to begin."),
       [
         createNewChatButtonToolPart(`new-chat-btn-${baseTimestamp}`),
-        {
-          type: 'tool-show_view_license_button',
-          toolCallId: `view-license-btn-${baseTimestamp}`,
-          toolName: 'show_view_license_button',
-          state: 'result',
-          result: { displayed: true },
-        },
+
         {
           type: 'tool-show_suggested_questions',
           toolCallId: `suggested-questions-${baseTimestamp}`,
@@ -523,7 +500,7 @@ Chatbox is an **all-in-one AI chat client** that supports 30+ mainstream models 
     if (completionTriggeredRef.current) return
     completionTriggeredRef.current = true
 
-    // Finalize any in-flight streaming message (e.g., AI preamble that preceded an activate_license tool call)
+    // Finalize any in-flight streaming message.
     setMessages((prev) => {
       const lastIdx = prev.length - 1
       if (lastIdx >= 0 && prev[lastIdx]?.isStreaming) {
@@ -535,62 +512,13 @@ Chatbox is an **all-in-one AI chat client** that supports 30+ mainstream models 
     setHasValidConfig(true)
     onboardingStore.getState().markCompleted()
 
-    const hasLicense = Boolean(settingsStore.getState().licenseKey)
-    if (hasLicense) {
-      await renderCelebration()
-    } else {
-      await streamFixedMessage(
-        t(
-          "You're logged in! Claim your **free plan** below to unlock Chatbox AI features. If you have any questions, feel free to click the Help button in the bottom left corner anytime."
-        ),
-        [
-          {
-            type: 'tool-show_free_trial_link',
-            toolCallId: `free-trial-link-${Date.now()}`,
-            toolName: 'show_free_trial_link',
-            state: 'result',
-            result: { displayed: true },
-          },
-        ]
-      )
-    }
+    await renderCelebration()
   }, [streamFixedMessage, t, renderCelebration])
 
   /**
    * Triggered by FreeTrialLink after the claim page successfully opens. Streams the awaiting card
    * which owns the polling lifecycle. Idempotent: re-clicking Claim does not stack cards.
    */
-  const onClaimStart = useCallback(async () => {
-    if (claimWaitingShownRef.current) return
-    claimWaitingShownRef.current = true
-
-    await streamFixedMessage(t("We're waiting for you to finish on chatboxai.app..."), [
-      {
-        type: 'tool-show_claim_waiting',
-        toolCallId: `claim-waiting-${Date.now()}`,
-        toolName: 'show_claim_waiting',
-        state: 'result',
-        result: { displayed: true },
-      },
-    ])
-  }, [streamFixedMessage, t])
-
-  /**
-   * Triggered by useClaimPolling when a license appears in the user's account. Activates locally
-   * and runs the celebration. Activation failure is logged but does not block the celebration —
-   * the license is real, the user can re-validate via Settings later.
-   */
-  const onClaimDetected = useCallback(
-    async (license: import('@/packages/remote').UserLicense) => {
-      try {
-        await premiumActions.activate(license.key, 'login')
-      } catch (err) {
-        console.error('[guide] auto-activate after free-plan claim failed:', err)
-      }
-      await renderCelebration()
-    },
-    [renderCelebration]
-  )
 
   /**
    * Handle config completion (for expert users returning from settings)
@@ -767,7 +695,7 @@ Chatbox is an **all-in-one AI chat client** that supports 30+ mainstream models 
     setIsLoading(false)
     setOnboardingStep('greeting')
     completionTriggeredRef.current = false
-    claimWaitingShownRef.current = false
+
     celebrationShownRef.current = false
     greetingInitializedRef.current = false
     // Trigger re-initialization
@@ -778,14 +706,8 @@ Chatbox is an **all-in-one AI chat client** that supports 30+ mainstream models 
    * Debug: Reset guide and force entering selection step once.
    */
   const debugResetGuide = useCallback(() => {
-    // Also reset auth/config to simulate a real new-user state.
-    authInfoStore.getState().clearTokens()
+    // Reset provider configuration to simulate a new-user state.
     settingsStore.getState().setSettings((draft) => {
-      draft.licenseKey = ''
-      draft.licenseDetail = undefined
-      draft.licenseActivationMethod = undefined
-      draft.licenseInstances = undefined
-      draft.memorizedManualLicenseKey = ''
       draft.providers = {}
     })
 
@@ -813,7 +735,7 @@ Chatbox is an **all-in-one AI chat client** that supports 30+ mainstream models 
 
     // Add the success message
     const successText = t(
-      "Awesome, you're all set! You can now start using Chatbox.\n\nClick **New Chat** below to start chatting, or **View License Details** to check your subscription info. If you have any questions, feel free to click the Help button in the bottom left corner anytime. Enjoy!"
+      "Awesome, you're all set! You can now start using Chatbox. Click **New Chat** below to begin."
     )
     const successMessage: GuideUIMessage = {
       id: generateMessageId(),
@@ -828,13 +750,7 @@ Chatbox is an **all-in-one AI chat client** that supports 30+ mainstream models 
           state: 'result',
           result: { displayed: true },
         },
-        {
-          type: 'tool-show_view_license_button',
-          toolCallId: `view-license-btn-debug-${Date.now()}`,
-          toolName: 'show_view_license_button',
-          state: 'result',
-          result: { displayed: true },
-        },
+
         {
           type: 'tool-show_suggested_questions',
           toolCallId: `suggested-questions-debug-${Date.now()}`,
@@ -898,8 +814,7 @@ Chatbox is an **all-in-one AI chat client** that supports 30+ mainstream models 
     stopGeneration,
     selectUserType,
     markGuideCompleted,
-    onClaimStart,
-    onClaimDetected,
+
     handleConfigComplete,
     clearSession,
     debugResetGuide,
