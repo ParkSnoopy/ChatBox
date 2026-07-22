@@ -24,7 +24,7 @@ All notable changes to the Community Edition fork are documented here.
 - Changed the Electron application ID to `com.chatbox.app`.
 - Bundled legacy demo and copilot artwork locally instead of loading it from Chatbox-hosted URLs.
 
-### Removed
+### Remove
 
 - Chatbox account authentication and deep-link login handling.
 - License schemas, activation state, hosted-plan checks, and premium upsell UI.
