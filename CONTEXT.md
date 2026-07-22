@@ -29,6 +29,7 @@ Vocabulary and concept map for the Chatbox (Community Edition) codebase. When th
 - `migration`: store schema upgrades on app update. `src/renderer/stores/migration.ts` (renderer stores), `src/main/legacy-database-migration.ts` (must run before `app` init in main — import order matters, see top of `src/main/main.ts`).
 - `CE`: Community Edition. npm package name and desktop/mobile app ID are `com.chatbox.app`; the human-facing product name is `Chatbox`. It is BYOK-only: there is no Chatbox account, license, purchase flow, premium gate, first-party model provider, or telemetry service.
 - `installer workflow`: `.github/workflows/build-installers.yml`; manually dispatched or triggered by a `v*` tag. It takes its pnpm version from root `package.json#packageManager`, uses the latest Node.js 22 release allowed by the root engine range, builds a signed Android release APK, unsigned Windows x64 portable ZIP bundle, and Linux x86_64 AppImage, then attaches them to the dated `rolling-YYYYMMDD` GitHub Release and moves `latest` to the build commit.
+- `Android signing secrets`: required GitHub Actions repository secrets for the installable release APK: `ANDROID_KEYSTORE_BASE64` contains the Base64-encoded JKS keystore, `ANDROID_KEYSTORE_PASSWORD` unlocks the keystore, `ANDROID_KEY_ALIAS` selects its signing key, and `ANDROID_KEY_PASSWORD` unlocks that key. Names are exact; no fallback aliases.
 
 ## Project Concepts
 
