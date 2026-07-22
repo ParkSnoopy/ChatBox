@@ -102,16 +102,50 @@ export default defineConfig(({ mode }) => {
       ].filter(Boolean),
       build: {
         outDir: isProduction ? 'release/app/dist/main' : undefined,
+        // electron-vite v5 externalizes every root package.json dependency by
+        // default (build.externalizeDeps=true). In production we bundle all
+        // pure-JS dependencies into main.js and keep only the packages declared
+        // in release/app/package.json external, so the packaged asar never hits
+        // "Cannot find module" for an undeclared dependency.
+        externalizeDeps: isProduction ? false : undefined,
         lib: {
           entry: resolve(__dirname, 'src/main/main.ts'),
         },
         sourcemap: isProduction ? 'hidden' : true,
         minify: isProduction,
         rollupOptions: {
+          // Only packages declared in release/app/package.json may stay external —
+          // they ship as node_modules inside the asar. Everything else must bundle
+          // into main.js, otherwise the packaged app crashes at boot with
+          // "Cannot find module". The onwarn guard below fails the build loudly
+          // if a dependency slips past as external.
           external: Object.keys(packageJson.dependencies || {}),
           output: {
             entryFileNames: '[name].js',
             inlineDynamicImports: true,
+          },
+          onwarn(warning, warn) {
+            // Rollup emits UNRESOLVED_IMPORT when an import can't be bundled and
+            // is left external. In production that ships a broken app, so escalate
+            // any non-whitelisted unresolved import to a hard error.
+            if (isProduction && warning.code === 'UNRESOLVED_IMPORT') {
+              const source = String((warning as { exporter?: unknown }).exporter ?? warning.message)
+              const isDeclaredExternal = Object.keys(packageJson.dependencies || {}).some(
+                (dep) => source === dep || source.startsWith(`${dep}/`)
+              )
+              // Optional dependencies that upstream code loads behind try/catch —
+              // unresolved at build time and absent at runtime by design.
+              const isKnownOptional = source === 'puppeteer'
+              if (isDeclaredExternal || isKnownOptional) {
+                // Expected external: keep it external and stay quiet.
+                return
+              }
+              throw new Error(
+                `[build] Unresolved external in production main bundle: ${source}. ` +
+                  `Bundle it or declare it in release/app/package.json.`
+              )
+            }
+            warn(warning)
           },
         },
       },

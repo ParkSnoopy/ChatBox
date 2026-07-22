@@ -11,6 +11,7 @@ All notable changes to the Community Edition fork are documented here.
 
 ### Fix
 
+- Boot the packaged desktop app again: bundle all pure-JS runtime dependencies into the production main bundle instead of silently externalizing every root dependency (electron-vite v5 default), which shipped an AppImage missing ~19 modules (`electron-log`, `electron-store`, `electron-updater`, `lodash`, …) and crashed at startup with `Cannot find module 'electron-log/main'`. Only `@libsql/client` and `@anthropic-ai/sandbox-runtime` remain external, matching `release/app/package.json`. A build-time guard in `electron.vite.config.ts` (unresolved-import hard error) and a packaging-time check in `ensure-app-deps.cjs` now fail loudly if an undeclared external ever slips back in.
 - Keep sidebar and main workspace geometry within the viewport so centered chat content and composer controls do not overflow beside the fixed drawer.
 - Restore clean TanStack Router code generation under the Electron renderer root and keep copilot search in the generated route tree.
 - Preserve mobile model-tab swipe navigation on React 19 by replacing the unmaintained `react-swipeable-views` package with `react-swipeable`.
