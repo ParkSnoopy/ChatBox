@@ -4,6 +4,10 @@ All notable changes to the Community Edition fork are documented here.
 
 ## Unreleased
 
+### Fix
+
+- Made installer CI use the `packageManager` pnpm version, current GitHub actions, and latest Node.js 22 release, removing the duplicate pnpm version failure.
+
 ### Changed
 
 - Added a GitHub Actions installer workflow for signed Android ARM APKs, a Windows x64 portable ZIP, and a Linux x86_64 AppImage with standardized `v<version>-<target-triple>.<extension>` release names.
