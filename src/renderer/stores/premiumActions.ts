@@ -1,12 +1,11 @@
 import omit from 'lodash/omit'
-import { FetchError } from 'ofetch'
-import { useEffect } from 'react'
+
 import { getLogger } from '@/lib/utils'
 import { mcpController } from '@/packages/mcp/controller'
 import * as remote from '../packages/remote'
 import platform from '../platform'
 import { authInfoStore } from './authInfoStore'
-import { settingsStore, useSettingsStore } from './settingsStore'
+import { settingsStore } from './settingsStore'
 
 const log = getLogger('premium-actions')
 
@@ -52,57 +51,8 @@ export function initLoginLicenseStateReconciliation() {
   )
 }
 
-/**
- * 自动验证当前的 license 是否有效，如果无效则清除相关数据
- * @returns {boolean} whether the user has validated before
- */
 export function useAutoValidate(): boolean {
-  const licenseKey = useSettingsStore((state) => state.licenseKey)
-  const licenseInstances = useSettingsStore((state) => state.licenseInstances)
-  const clearValidatedData = () => {
-    settingsStore.setState((state) => ({
-      licenseKey: '',
-      licenseInstances: omit(state.licenseInstances, state.licenseKey || ''),
-      licenseDetail: undefined,
-      licensePlanName: undefined,
-      licenseActivationMethod: undefined,
-      hasExpiredLicense: true,
-    }))
-  }
-  useEffect(() => {
-    void (async () => {
-      if (!licenseKey || !licenseInstances) {
-        // 这里不清除数据，因为可能是本地数据尚未加载
-        return
-      }
-      const instanceId = licenseInstances[licenseKey] || ''
-      try {
-        // 在 lemonsqueezy 检查 license 是否有效，主要检查是否过期、被禁用的情况。若无效则清除相关数据
-        const result = await remote.validateLicense({
-          licenseKey: licenseKey,
-          instanceId: instanceId,
-        })
-        if (result.valid === false) {
-          clearValidatedData()
-          log.info(`clear license validated data due to invalid result: ${JSON.stringify(result)}`)
-          return
-        }
-      } catch (err) {
-        // 如果错误码为 401 或 403，则清除数据
-        if (err instanceof FetchError && err.status && [401, 403, 404].includes(err.status)) {
-          clearValidatedData()
-          log.info(`clear license validated data due to respones status: ${err.status}`)
-        } else {
-          // 其余情况可能是联网出现问题，不清除数据
-        }
-      }
-    })()
-  }, [licenseKey])
-  // licenseKey 且对应的 instanceId 都存在时，表示验证通过
-  if (!licenseKey || !licenseInstances) {
-    return false
-  }
-  return !!licenseInstances[licenseKey]
+  return true
 }
 
 /**

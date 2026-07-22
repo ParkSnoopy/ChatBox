@@ -237,7 +237,7 @@ describe('preprocessFile local parser fallback', () => {
     expect(result.tokenCountMap?.default).toBe(parsedContent.length)
   })
 
-  it('uses session retrieval for over-threshold attachments when session RAG embedding is available', async () => {
+  it('uses local session retrieval for over-threshold attachments without a remote capability check', async () => {
     const file = createFile('licensed-large.pdf')
     const parsedContent = 'a'.repeat(256 * 1024 + 1)
     blobStore.set('local-key', parsedContent)
@@ -245,7 +245,7 @@ describe('preprocessFile local parser fallback', () => {
 
     const result = await prepareFileAttachment(file, { provider: '', modelId: '' })
 
-    expect(mockGetSessionRagConfig).toHaveBeenCalledWith({ licenseKey: 'licensed-key' })
+    expect(mockGetSessionRagConfig).not.toHaveBeenCalled()
     expect(result.error).toBeUndefined()
     expect(result.ragMode).toBe('session-retrieval')
     expect(result.sessionAttachmentAvailability).toBe('allowed')
@@ -298,7 +298,7 @@ describe('preprocessFile local parser fallback', () => {
     expect(result.tokenCountMap?.default).toBe(parsedContent.length)
   })
 
-  it('keeps over-threshold attachments inline without a Chatbox license', async () => {
+  it('uses session retrieval for over-threshold attachments without a Chatbox license', async () => {
     const file = createFile('byok-large.pdf')
     const parsedContent = 'a'.repeat(256 * 1024 + 1)
     licenseState.key = undefined
@@ -310,10 +310,11 @@ describe('preprocessFile local parser fallback', () => {
 
     expect(mockGetSessionRagConfig).not.toHaveBeenCalled()
     expect(result.error).toBeUndefined()
-    expect(result.ragMode).toBe('inline')
+    expect(result.ragMode).toBe('session-retrieval')
     expect(result.sessionAttachmentAvailability).toBe('allowed')
     expect(result.sessionAttachmentBlockedReason).toBeUndefined()
-    expect(result.tokenCountMap?.default).toBe(parsedContent.length)
+    expect(result.tokenCountMap?.default).toBeUndefined()
+    expect(result.tokenCountMap?.default_preview).toBeDefined()
   })
 
   it('keeps very large BYOK attachments inline with a warning', async () => {
@@ -334,7 +335,7 @@ describe('preprocessFile local parser fallback', () => {
     expect(result.tokenCountMap?.default).toBe(parsedContent.length)
   })
 
-  it('keeps over-threshold attachments inline for stale login licenses without auth tokens', async () => {
+  it('uses session retrieval regardless of stale login state', async () => {
     const file = createFile('stale-login-large.pdf')
     const parsedContent = 'a'.repeat(256 * 1024 + 1)
     licenseState.key = 'stale-login-license'
@@ -347,9 +348,10 @@ describe('preprocessFile local parser fallback', () => {
 
     expect(mockGetSessionRagConfig).not.toHaveBeenCalled()
     expect(result.error).toBeUndefined()
-    expect(result.ragMode).toBe('inline')
+    expect(result.ragMode).toBe('session-retrieval')
     expect(result.sessionAttachmentAvailability).toBe('allowed')
-    expect(result.tokenCountMap?.default).toBe(parsedContent.length)
+    expect(result.tokenCountMap?.default).toBeUndefined()
+    expect(result.tokenCountMap?.default_preview).toBeDefined()
   })
 
   it('recognizes raw session RAG auth failures from existing failed attachments', () => {

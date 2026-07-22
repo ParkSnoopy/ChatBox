@@ -57,18 +57,6 @@ export function getLicenseKey() {
   return settingsStore.getState().licenseKey
 }
 
-export function getLicenseDetail() {
-  return settingsStore.getState().licenseDetail
-}
-
-export function isPaid() {
-  return !!getLicenseKey()
-}
-
-export function isPro() {
-  return !!getLicenseKey() && !getLicenseDetail()?.name.toLowerCase().includes('lite')
-}
-
 export function getRemoteConfig() {
   const store = getDefaultStore()
   return store.get(atoms.remoteConfigAtom)

@@ -3,14 +3,13 @@ import type { FC } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useToggleMCPServer } from '@/hooks/mcp'
 import { BUILTIN_MCP_SERVERS, type BuildinMCPServerConfig } from '@/packages/mcp/builtin'
-import { useAutoValidate } from '@/stores/premiumActions'
+
 import { useMcpSettings } from '@/stores/settingsStore'
 
 const ServerCard: FC<{
   config: BuildinMCPServerConfig
   enabled: boolean
   onEnabledChange: (id: string, checked: boolean) => void
-  accessible: boolean
 }> = (props) => {
   return (
     <Paper shadow="xs" radius="md" withBorder p="sm">
@@ -22,7 +21,6 @@ const ServerCard: FC<{
           size="xs"
           checked={props.enabled}
           onChange={(e) => props.onEnabledChange(props.config.id, e.currentTarget.checked)}
-          disabled={!props.accessible}
         />
       </Flex>
       <Text size="xs" mt="sm" c="chatbox-tertiary">
@@ -35,7 +33,7 @@ const ServerCard: FC<{
 export const BuiltinServersSection: FC = () => {
   const { t } = useTranslation()
   const mcp = useMcpSettings()
-  const isPremium = useAutoValidate()
+
   const onEnabledChange = useToggleMCPServer()
   return (
     <>
@@ -52,7 +50,6 @@ export const BuiltinServersSection: FC = () => {
             config={config}
             enabled={mcp.enabledBuiltinServers.includes(config.id)}
             onEnabledChange={onEnabledChange}
-            accessible={isPremium}
           />
         ))}
       </SimpleGrid>
