@@ -10,6 +10,7 @@ All notable changes to the Community Edition fork are documented here.
 - Change Windows CI output from an NSIS installer to a portable x64 ZIP bundle.
 - Create missing rolling release tags instead of calling GitHub's update-only reference endpoint.
 - Upload the Linux AppImage directly instead of wrapping it in a ZIP archive.
+- Standardize release filenames as `v<version>-<target-triple>.<extension>` and split Android APKs by ARM ABI.
 
 ### Update
 

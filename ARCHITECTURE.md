@@ -103,8 +103,8 @@ Vitest (`vitest.config.ts`); unit tests colocated (`*.test.ts`), integration und
 
 `.github/workflows/build-installers.yml` runs on manual dispatch and `v*` tags. Its independent jobs build and upload:
 
-- A signed Android release APK from a CI-generated Capacitor Android project. Signing credentials come from the `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` repository secrets.
-- An unsigned Windows x64 portable ZIP bundle on Windows Server 2022.
-- A Linux x86_64 AppImage on Ubuntu 24.04, uploaded directly without a ZIP wrapper.
+- Signed Android release APKs for `armv7a-linux-androideabi` and `aarch64-linux-android` from a CI-generated Capacitor Android project. Signing credentials come from the `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` repository secrets.
+- An unsigned Windows `x86_64-pc-windows-msvc` portable ZIP bundle on Windows Server 2022.
+- A Linux `x86_64-unknown-linux-gnu` AppImage on Ubuntu 24.04, uploaded directly without a ZIP wrapper.
 
-Each build remains available as a GitHub Actions artifact for 14 days. After all platform jobs pass, the workflow creates or updates the `rolling-YYYYMMDD` release with title `Release YYYYMMDD`, marks it as the latest GitHub Release, and force-moves the `latest` Git tag to the build commit.
+Release asset names use `v<version>-<target-triple>.<extension>`. Each build remains available as a GitHub Actions artifact for 14 days. After all platform jobs pass, the workflow creates or updates the `rolling-YYYYMMDD` release with title `Release YYYYMMDD`, marks it as the latest GitHub Release, and force-moves the `latest` Git tag to the build commit.
