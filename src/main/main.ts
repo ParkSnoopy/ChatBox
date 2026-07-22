@@ -831,6 +831,54 @@ ipcMain.handle('window:is-maximized', () => {
   return mainWindow?.isMaximized()
 })
 
+// Render print-ready HTML into a single continuous long-page PDF. The page is
+// loaded into an offscreen window; we measure its full content height and set
+// a custom page size of exactly that height (clamped to Chromium's limits) so
+// the document is never sliced across pages and markdown/LaTeX stays intact.
+ipcMain.handle('export:print-to-pdf', async (_event, html: string, filename: string) => {
+  const win = new BrowserWindow({
+    show: false,
+    width: 900,
+    height: 1200,
+    webPreferences: {
+      sandbox: true,
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  })
+  try {
+    await win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`)
+    // Give web fonts (embedded KaTeX data URIs) and images a tick to settle.
+    await win.webContents.executeJavaScript(
+      'document.fonts && document.fonts.ready ? document.fonts.ready.then(() => document.body.scrollHeight) : document.body.scrollHeight'
+    )
+    const contentHeight: number = await win.webContents.executeJavaScript('document.body.scrollHeight')
+    // Chromium page sizes are in microns. A4 width keeps text measure readable;
+    // height follows the content so everything stays on one continuous page.
+    const MICRONS_PER_INCH = 25400
+    const A4_WIDTH_MICRONS = 8.27 * MICRONS_PER_INCH
+    const pxToMicrons = (px: number) => (px / 96) * MICRONS_PER_INCH
+    const heightMicrons = Math.min(Math.max(pxToMicrons(contentHeight + 80), A4_WIDTH_MICRONS), 100 * MICRONS_PER_INCH)
+    const pdf = await win.webContents.printToPDF({
+      printBackground: true,
+      preferCSSPageSize: false,
+      pageSize: { width: A4_WIDTH_MICRONS, height: heightMicrons },
+      margins: { marginType: 'none' },
+    })
+    const result = await dialog.showSaveDialog({
+      defaultPath: filename,
+      filters: [{ name: 'PDF', extensions: ['pdf'] }],
+    })
+    if (result.canceled || !result.filePath) {
+      return { canceled: true as const }
+    }
+    await fs.promises.writeFile(result.filePath, pdf)
+    return { canceled: false as const, path: result.filePath }
+  } finally {
+    win.destroy()
+  }
+})
+
 registerSandboxHandlers()
 registerSkillsHandlers()
 registerOAuthHandlers()

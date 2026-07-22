@@ -155,4 +155,10 @@ export interface Exporter {
   exportImageFile: (basename: string, base64: string) => Promise<void>
   exportByUrl: (filename: string, url: string) => Promise<void>
   exportStreamingJson: (filename: string, dataCallback: () => AsyncGenerator<string, void, unknown>) => Promise<void>
+  /**
+   * Export print-ready HTML as a PDF. Desktop renders it offscreen and saves a
+   * real single-long-page PDF; web opens the browser print dialog; mobile falls
+   * back to exporting the print HTML itself.
+   */
+  exportPdf: (filename: string, printHtml: string) => Promise<void>
 }

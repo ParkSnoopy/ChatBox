@@ -980,5 +980,7 @@
   "Your license has expired.": "ライセンスの有効期限が切れました。",
   "Your license has expired. Please check your subscription or purchase a new one.": "ライセンスの有効期限が切れています。サブスクリプションを確認するか、新しいライセンスを購入してください。",
   "Your license has expired. You can continue using your expansion pack.": "ライセンスの有効期限が切れています。拡張パックは引き続きご利用いただけます。",
-  "Your rating on the App Store would help make Chatbox even better!": "App Storeでの評価は、Chatboxをさらに良くするのに役立ちます！"
+  "Your rating on the App Store would help make Chatbox even better!": "App Storeでの評価は、Chatboxをさらに良くするのに役立ちます！",
+  "Include system prompt": "システムプロンプトを含める",
+  "Include reasoning blocks": "推論ブロックを含める"
 }

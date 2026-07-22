@@ -98,6 +98,10 @@ class TestExporter implements Exporter {
     this.exports.set(filename, content)
   }
 
+  async exportPdf(filename: string, printHtml: string): Promise<void> {
+    this.exports.set(filename, printHtml)
+  }
+
   getExport(filename: string): any {
     return this.exports.get(filename)
   }

@@ -19,7 +19,14 @@ export type SettingWindowTab = 'ai' | 'display' | 'chat' | 'advanced' | 'extensi
 
 export type ExportChatScope = 'all_threads' | 'current_thread'
 
-export type ExportChatFormat = 'Markdown' | 'TXT' | 'HTML'
+export type ExportChatFormat = 'Markdown' | 'TXT' | 'HTML' | 'PDF'
+
+export type ExportChatOptions = {
+  /** Include system-prompt (role === 'system') messages in the export. Defaults to false. */
+  includeSystemPrompt?: boolean
+  /** Include assistant reasoning/thinking blocks in the export. Defaults to false. */
+  includeReasoning?: boolean
+}
 
 export function isChatSession(session: Session) {
   return session.type === 'chat' || !session.type

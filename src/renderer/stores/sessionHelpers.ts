@@ -1,6 +1,7 @@
 import { isSessionAttachmentRagSupportedFilePath, isTextFilePath } from '@shared/file-extensions'
 import type {
   ExportChatFormat,
+  ExportChatOptions,
   ExportChatScope,
   Session,
   SessionMeta,
@@ -13,7 +14,7 @@ import type { DocumentParserConfig } from '@shared/types/settings'
 import { getMessageText, migrateMessage } from '@shared/utils/message'
 import { pick } from 'lodash'
 import i18n from '@/i18n'
-import { formatChatAsHtml, formatChatAsMarkdown, formatChatAsTxt } from '@/lib/format-chat'
+import { formatChatAsHtml, formatChatAsMarkdown, formatChatAsPdfHtml, formatChatAsTxt } from '@/lib/format-chat'
 import { getLogger } from '@/lib/utils'
 import { PREVIEW_LINES } from '@/packages/context-management/attachment-payload'
 import * as localParser from '@/packages/local-parser'
@@ -563,7 +564,12 @@ export function constructUserMessage(
   return msg
 }
 
-export async function exportChat(session: Session, scope: ExportChatScope, format: ExportChatFormat) {
+export async function exportChat(
+  session: Session,
+  scope: ExportChatScope,
+  format: ExportChatFormat,
+  options?: ExportChatOptions
+) {
   const threads: SessionThread[] = scope === 'all_threads' ? [...(session.threads || [])] : []
   threads.push({
     id: session.id,
@@ -573,14 +579,17 @@ export async function exportChat(session: Session, scope: ExportChatScope, forma
   })
 
   if (format === 'Markdown') {
-    const content = formatChatAsMarkdown(session.name, threads)
+    const content = formatChatAsMarkdown(session.name, threads, options)
     platform.exporter.exportTextFile(`${session.name}.md`, content)
   } else if (format === 'TXT') {
-    const content = formatChatAsTxt(session.name, threads)
+    const content = formatChatAsTxt(session.name, threads, options)
     platform.exporter.exportTextFile(`${session.name}.txt`, content)
   } else if (format === 'HTML') {
-    const content = await formatChatAsHtml(session.name, threads)
+    const content = await formatChatAsHtml(session.name, threads, options)
     platform.exporter.exportTextFile(`${session.name}.html`, content)
+  } else if (format === 'PDF') {
+    const printHtml = await formatChatAsPdfHtml(session.name, threads, options)
+    await platform.exporter.exportPdf(`${session.name}.pdf`, printHtml)
   }
 }
 

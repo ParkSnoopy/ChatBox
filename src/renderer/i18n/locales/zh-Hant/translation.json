@@ -980,5 +980,7 @@
   "Your license has expired.": "您的許可證已過期。",
   "Your license has expired. Please check your subscription or purchase a new one.": "您的授權已過期。請檢查您的訂閱方案或購買新的授權。",
   "Your license has expired. You can continue using your expansion pack.": "您的授權已過期。您可以繼續使用您的擴充包。",
-  "Your rating on the App Store would help make Chatbox even better!": "您的 App Store 評分將幫助 Chatbox 變得更好！"
+  "Your rating on the App Store would help make Chatbox even better!": "您的 App Store 評分將幫助 Chatbox 變得更好！",
+  "Include system prompt": "包含系統提示詞",
+  "Include reasoning blocks": "包含推理過程"
 }

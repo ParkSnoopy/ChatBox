@@ -980,5 +980,7 @@
   "Your license has expired.": "Su licencia ha caducado.",
   "Your license has expired. Please check your subscription or purchase a new one.": "Tu licencia ha caducado. Por favor, revisa tu suscripción o adquiere una nueva.",
   "Your license has expired. You can continue using your expansion pack.": "Tu licencia ha caducado. Puedes seguir utilizando tu paquete de expansión.",
-  "Your rating on the App Store would help make Chatbox even better!": "Tu calificación en la App Store ayudará a hacer que Chatbox sea aún mejor!"
+  "Your rating on the App Store would help make Chatbox even better!": "Tu calificación en la App Store ayudará a hacer que Chatbox sea aún mejor!",
+  "Include system prompt": "Incluir el prompt del sistema",
+  "Include reasoning blocks": "Incluir bloques de razonamiento"
 }

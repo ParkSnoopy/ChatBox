@@ -980,5 +980,7 @@
   "Your license has expired.": "Votre licence a expiré.",
   "Your license has expired. Please check your subscription or purchase a new one.": "Votre licence a expiré. Veuillez vérifier votre abonnement ou en acheter un nouveau.",
   "Your license has expired. You can continue using your expansion pack.": "Votre licence a expiré. Vous pouvez continuer à utiliser votre pack d'extension.",
-  "Your rating on the App Store would help make Chatbox even better!": "Votre note sur l'App Store aidera à rendre Chatbox encore meilleur!"
+  "Your rating on the App Store would help make Chatbox even better!": "Votre note sur l'App Store aidera à rendre Chatbox encore meilleur!",
+  "Include system prompt": "Inclure l'invite système",
+  "Include reasoning blocks": "Inclure les blocs de raisonnement"
 }

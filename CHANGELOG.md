@@ -4,6 +4,11 @@ All notable changes to the Community Edition fork are documented here.
 
 ## Unreleased
 
+### Add
+
+- Export chat to PDF: conversations render as a single continuous long page (A4 width, content-height page) via an offscreen Electron print window, preserving markdown, code highlighting, and KaTeX-typeset LaTeX so transcripts can be shared with a team without reformatting; web falls back to the browser print dialog and mobile saves the print-ready HTML.
+- Export-chat toggles to include system-prompt messages and assistant reasoning blocks across Markdown, TXT, HTML, and PDF formats (both excluded by default).
+
 ### Fix
 
 - Keep sidebar and main workspace geometry within the viewport so centered chat content and composer controls do not overflow beside the fixed drawer.

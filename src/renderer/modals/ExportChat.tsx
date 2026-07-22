@@ -1,5 +1,5 @@
 import NiceModal, { useModal } from '@ebay/nice-modal-react'
-import { Button, Select, Stack, Text } from '@mantine/core'
+import { Button, Stack, Switch, Text } from '@mantine/core'
 import type { ExportChatFormat, ExportChatScope } from '@shared/types'
 import { useAtomValue } from 'jotai'
 import { useState } from 'react'
@@ -14,19 +14,27 @@ const ExportChat = NiceModal.create(() => {
   const { t } = useTranslation()
   const [scope, setScope] = useState<ExportChatScope>('all_threads')
   const [format, setFormat] = useState<ExportChatFormat>('HTML')
+  const [includeSystemPrompt, setIncludeSystemPrompt] = useState(false)
+  const [includeReasoning, setIncludeReasoning] = useState(false)
+  const [exporting, setExporting] = useState(false)
 
   const currentSessionId = useAtomValue(currentSessionIdAtom)
   const onCancel = () => {
     modal.resolve()
     modal.hide()
   }
-  const onExport = () => {
+  const onExport = async () => {
     if (!currentSessionId) {
       return
     }
-    void exportSessionChat(currentSessionId, scope, format)
-    modal.resolve()
-    modal.hide()
+    setExporting(true)
+    try {
+      await exportSessionChat(currentSessionId, scope, format, { includeSystemPrompt, includeReasoning })
+      modal.resolve()
+      modal.hide()
+    } finally {
+      setExporting(false)
+    }
   }
 
   return (
@@ -59,16 +67,29 @@ const ExportChat = NiceModal.create(() => {
         <AdaptiveSelect
           label={t('Format')}
           classNames={{ dropdown: 'pointer-events-auto' }}
-          data={['Markdown', 'TXT', 'HTML']}
+          data={['Markdown', 'TXT', 'HTML', 'PDF']}
           value={format}
           onChange={(e) => e && setFormat(e as ExportChatFormat)}
+        />
+
+        <Switch
+          label={t('Include system prompt')}
+          checked={includeSystemPrompt}
+          onChange={(e) => setIncludeSystemPrompt(e.currentTarget.checked)}
+        />
+        <Switch
+          label={t('Include reasoning blocks')}
+          checked={includeReasoning}
+          onChange={(e) => setIncludeReasoning(e.currentTarget.checked)}
         />
       </Stack>
 
       <AdaptiveModal.Actions>
         <AdaptiveModal.CloseButton onClick={onCancel} />
 
-        <Button onClick={onExport}>{t('Export')}</Button>
+        <Button loading={exporting} onClick={() => void onExport()}>
+          {t('Export')}
+        </Button>
       </AdaptiveModal.Actions>
     </AdaptiveModal>
   )

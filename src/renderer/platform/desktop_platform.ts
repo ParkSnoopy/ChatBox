@@ -15,6 +15,7 @@ import { getOS } from '../packages/navigator'
 import type { Platform, PlatformType } from './interfaces'
 import DesktopKnowledgeBaseController from './knowledge-base/desktop-controller'
 import DesktopSessionAttachmentRagController from './session-attachment-rag/desktop-controller'
+import DesktopExporter from './desktop_exporter'
 import WebExporter from './web_exporter'
 import { parseTextFileLocally } from './web_platform_utils'
 
@@ -25,7 +26,7 @@ const store = localforage.createInstance({ name: 'chatboxstore' })
 export default class DesktopPlatform implements Platform {
   public type: PlatformType = 'desktop'
 
-  public exporter = new WebExporter()
+  public exporter: WebExporter
 
   private _kbController?: DesktopKnowledgeBaseController
   private _sessionAttachmentRagController?: DesktopSessionAttachmentRagController
@@ -36,6 +37,7 @@ export default class DesktopPlatform implements Platform {
   public ipc: ElectronIPC
   constructor(ipc: ElectronIPC) {
     this.ipc = ipc
+    this.exporter = new DesktopExporter(ipc)
   }
 
   public getStorageType(): string {

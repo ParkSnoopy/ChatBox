@@ -68,6 +68,22 @@ export default class WebExporter implements Exporter {
     document.body.removeChild(eleLink)
   }
 
+  async exportPdf(_filename: string, printHtml: string) {
+    // Web fallback: open the print-ready document and let the user save it as
+    // PDF from the browser's print dialog ("Save as PDF" destination).
+    const printWindow = window.open('', '_blank')
+    if (!printWindow) {
+      // Popup blocked — download the print HTML so nothing is lost.
+      await this.exportTextFile(_filename.replace(/\.pdf$/i, '') + '.html', printHtml)
+      return
+    }
+    printWindow.document.write(printHtml)
+    printWindow.document.close()
+    printWindow.focus()
+    // Wait for fonts/images to settle before invoking the print dialog.
+    setTimeout(() => printWindow.print(), 500)
+  }
+
   async exportStreamingJson(filename: string, dataCallback: () => AsyncGenerator<string, void, unknown>) {
     try {
       let content = ''

@@ -980,5 +980,7 @@
   "Your license has expired.": "Lisensen din har utløpt.",
   "Your license has expired. Please check your subscription or purchase a new one.": "Lisensen din har utløpt. Vennligst sjekk abonnementet ditt eller kjøp et nytt.",
   "Your license has expired. You can continue using your expansion pack.": "Lisensen din har utløpt. Du kan fortsette å bruke utvidelsespakken din.",
-  "Your rating on the App Store would help make Chatbox even better!": "Din betyg på App Store hjelper til å gjøre Chatbox enda bedre!"
+  "Your rating on the App Store would help make Chatbox even better!": "Din betyg på App Store hjelper til å gjøre Chatbox enda bedre!",
+  "Include system prompt": "Inkluder systemprompt",
+  "Include reasoning blocks": "Inkluder resonneringsblokker"
 }

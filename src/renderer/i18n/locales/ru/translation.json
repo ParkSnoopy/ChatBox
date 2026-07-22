@@ -980,5 +980,7 @@
   "Your license has expired.": "Ваша лицензия истекла.",
   "Your license has expired. Please check your subscription or purchase a new one.": "Ваша лицензия истекла. Пожалуйста, проверьте подписку или приобретите новую.",
   "Your license has expired. You can continue using your expansion pack.": "Ваша лицензия истекла. Вы можете продолжать использовать ваш пакет расширения.",
-  "Your rating on the App Store would help make Chatbox even better!": "Ваш рейтинг в App Store поможет сделать Chatbox еще лучше!"
+  "Your rating on the App Store would help make Chatbox even better!": "Ваш рейтинг в App Store поможет сделать Chatbox еще лучше!",
+  "Include system prompt": "Включить системный промпт",
+  "Include reasoning blocks": "Включить блоки рассуждений"
 }
