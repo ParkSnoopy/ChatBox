@@ -13,7 +13,7 @@ All notable changes to the Community Edition fork are documented here.
 
 - Restore packaged Office/PDF parsing by reproducibly shipping OfficeParser and its optional native canvas dependency outside the main bundle; lazy parser loading no longer evaluates PDF.js during application startup or crashes with `DOMMatrix is not defined`.
 - Generate desktop PDF exports with Electron's documented inch-based custom page dimensions instead of passing micron values as inches, which caused Chromium's print compositor to reject every export.
-- Check the Community Edition repository for updates and publish matching `latest-linux.yml` metadata with rolling Linux releases on every push to `chatbox-ce` instead of querying ChatboxAI releases and receiving a 404.
+- Publish rolling Community Edition releases on every push to `chatbox-ce` with versioned platform packages only and one Full Changelog link; omit generated Linux updater metadata from release assets.
 - Add breathing room between Conversation Settings controls and the right-side scrollbar.
 - Point Community Edition download, support, clone, and release documentation at this repository instead of upstream commercial distribution.
 - Keep packaged production dependencies outside Vitest discovery so dependency source tests do not contaminate the application suite after packaging.

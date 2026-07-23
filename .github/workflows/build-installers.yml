@@ -205,17 +205,7 @@ jobs:
           version="$(node -p "require('./release/app/package.json').version")"
           appimages=(release/build/*.AppImage)
           test "${#appimages[@]}" -eq 1
-          old_name="$(basename -- "${appimages[0]}")"
-          new_name="v${version}-x86_64-unknown-linux-gnu.AppImage"
-          mv -- "${appimages[0]}" "release/build/${new_name}"
-          test -f release/build/latest-linux.yml
-          OLD_NAME="$old_name" NEW_NAME="$new_name" node -e '
-            const fs = require("node:fs")
-            const path = "release/build/latest-linux.yml"
-            const metadata = fs.readFileSync(path, "utf8").replaceAll(process.env.OLD_NAME, process.env.NEW_NAME)
-            if (!metadata.includes(process.env.NEW_NAME) || metadata.includes(process.env.OLD_NAME)) process.exit(1)
-            fs.writeFileSync(path, metadata)
-          '
+          mv -- "${appimages[0]}" "release/build/v${version}-x86_64-unknown-linux-gnu.AppImage"
 
       - name: Upload Linux AppImage
         uses: actions/upload-artifact@v7
@@ -225,13 +215,6 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Upload Linux update metadata
-        uses: actions/upload-artifact@v7
-        with:
-          name: Chatbox-Linux-Update-Metadata
-          path: release/build/latest-linux.yml
-          if-no-files-found: error
-          retention-days: 14
 
   publish-release:
     name: Publish Rolling Release
@@ -327,9 +310,7 @@ jobs:
           tag_name: rolling-${{ steps.release-date.outputs.date }}
           target_commitish: ${{ github.sha }}
           name: Release ${{ steps.release-date.outputs.date }}
-          files: |
-            release-assets/v*
-            release-assets/latest-linux.yml
+          body: "**Full Changelog**: ${{ github.server_url }}/${{ github.repository }}/commits/rolling-${{ steps.release-date.outputs.date }}"
+          files: release-assets/v*
           fail_on_unmatched_files: true
-          generate_release_notes: true
           make_latest: true
