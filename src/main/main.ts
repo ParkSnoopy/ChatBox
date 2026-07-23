@@ -41,6 +41,7 @@ import {
   store,
 } from './store-node'
 import * as windowState from './window_state'
+import { registerCloseApplicationLifecycle } from './window-lifecycle'
 
 const knowledgeBaseInitPromise = import('./knowledge-base/index.js')
   .then((mod) => mod.getInitPromise())
@@ -493,13 +494,7 @@ if (!gotTheLock) {
     }
   })
 
-  app.on('window-all-closed', () => {
-    // Respect the OSX convention of having the application in memory even
-    // after all windows have been closed
-    // if (process.platform !== 'darwin') {
-    //     app.quit()
-    // }
-  })
+  registerCloseApplicationLifecycle(app)
 
   app
     .whenReady()

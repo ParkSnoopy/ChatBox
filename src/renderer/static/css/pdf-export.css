@@ -1,0 +1,56 @@
+html.pdf-export,
+html.pdf-export body {
+  background: #ffffff;
+}
+
+html.pdf-export body {
+  padding: 0;
+}
+
+.pdf-export .document {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+/* The standalone HTML uses native MathML because file:// pages can block
+ * embedded fonts. PDF rendering runs in a same-origin frame, so restore the
+ * matching KaTeX HTML layer and its embedded font faces. */
+.pdf-export .katex .katex-mathml {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.pdf-export .katex .katex-html {
+  display: inline-block;
+}
+
+/* html2pdf uses these declarations together with its page-break selectors.
+ * Text-bearing and visually atomic blocks move intact to the next page when
+ * they fit instead of allowing the raster page boundary to cross their glyphs. */
+.pdf-export p,
+.pdf-export li,
+.pdf-export h1,
+.pdf-export h2,
+.pdf-export h3,
+.pdf-export h4,
+.pdf-export h5,
+.pdf-export h6,
+.pdf-export pre,
+.pdf-export blockquote,
+.pdf-export table,
+.pdf-export tr,
+.pdf-export .export-code-block,
+.pdf-export .tool-call,
+.pdf-export .reasoning-block,
+.pdf-export .message-image,
+.pdf-export .katex-display {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}

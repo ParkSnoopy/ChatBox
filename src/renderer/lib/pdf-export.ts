@@ -19,8 +19,20 @@ export const PDF_RENDER_OPTIONS = {
     compress: true,
   },
   pagebreak: {
-    mode: ['css', 'legacy'],
-    avoid: ['pre', 'blockquote', 'table'],
+    mode: ['avoid-all', 'css', 'legacy'],
+    avoid: [
+      'p',
+      'li',
+      'pre',
+      'blockquote',
+      'table',
+      'tr',
+      '.export-code-block',
+      '.tool-call',
+      '.reasoning-block',
+      '.message-image',
+      '.katex-display',
+    ],
   },
 }
 

@@ -31,6 +31,10 @@ describe('renderElementToPdf', () => {
     expect(outputPdf).toHaveBeenCalledWith('blob')
     expect(PDF_RENDER_OPTIONS.margin).toEqual([12, 12, 12, 12])
     expect(PDF_RENDER_OPTIONS.jsPDF).toMatchObject({ format: 'a4', orientation: 'portrait', unit: 'mm' })
+    expect(PDF_RENDER_OPTIONS.pagebreak.mode).toContain('avoid-all')
+    expect(PDF_RENDER_OPTIONS.pagebreak.avoid).toEqual(
+      expect.arrayContaining(['p', 'li', 'pre', 'blockquote', 'table', 'tr', '.katex-display'])
+    )
   })
 
   it('rejects invalid renderer output', async () => {

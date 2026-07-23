@@ -22,6 +22,9 @@ vi.mock('../static/chat-export.css?raw', () => ({
   default:
     '.document{max-width:860px}.katex-display{overflow-x:auto}.katex .katex-mathml{position:static}.katex .katex-html{display:none}.export-code-block{border:1px solid}',
 }))
+vi.mock('../static/css/pdf-export.css?raw', () => ({
+  default: '.pdf-export .document{box-shadow:none}.pdf-export p{break-inside:avoid}',
+}))
 
 import { formatChatAsHtml, formatChatAsMarkdown, formatChatAsPdfHtml, formatChatAsTxt } from '@/lib/format-chat'
 
@@ -111,6 +114,12 @@ describe('export toggles', () => {
     expect(def).toContain('<!DOCTYPE html>')
     expect(def).toContain('@font-face')
     expect(def).toContain('data:font/woff2;base64')
+    expect(def).toContain('class="pdf-export"')
+    expect(def).toContain('class="document"')
+    expect(def).toContain('class="markdown-body"')
+    expect(def).toContain('MOCK_EXPORT_MARKDOWN:')
+    expect(def).toContain('.document{max-width:860px}')
+    expect(def).toContain('.pdf-export .document{box-shadow:none}')
     expect(def).not.toContain('cdn.jsdelivr')
     expect(def).not.toContain('cdn.tailwindcss')
     expect(def).not.toContain('helpful assistant')
@@ -121,6 +130,14 @@ describe('export toggles', () => {
     expect(on).toContain('helpful assistant')
     expect(on).toContain('think about this')
     expect(on).toContain('role-system')
-    expect(on).toContain('class="reasoning"')
+    expect(on).toContain('class="reasoning-block"')
+  })
+
+  it('keeps informational message parts in both styled exports', async () => {
+    const thread = makeThread()
+    thread.messages[1].contentParts?.push({ type: 'info', text: 'Informational export content.' })
+
+    await expect(formatChatAsHtml('Session', [thread])).resolves.toContain('Informational export content.')
+    await expect(formatChatAsPdfHtml('Session', [thread])).resolves.toContain('Informational export content.')
   })
 })
