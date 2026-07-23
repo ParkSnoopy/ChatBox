@@ -183,11 +183,18 @@ jobs:
       - name: Build Linux AppImage
         run: pnpm exec electron-builder build --publish never --linux AppImage --x64
 
+      - name: Apply Linux target-triple filename
+        run: |
+          version="$(node -p "require('./release/app/package.json').version")"
+          appimages=(release/build/*.AppImage)
+          test "${#appimages[@]}" -eq 1
+          mv -- "${appimages[0]}" "release/build/v${version}-x86_64-unknown-linux-gnu.AppImage"
+
       - name: Upload Linux AppImage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: Chatbox-Linux-x86_64-AppImage
-          path: release/build/*.AppImage
+          path: release/build/v*-x86_64-unknown-linux-gnu.AppImage
+          archive: false
           if-no-files-found: error
           retention-days: 14
 
@@ -258,7 +265,6 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: Release ${{ steps.release-date.outputs.date }}
           body: "**Full Changelog**: ${{ github.server_url }}/${{ github.repository }}/compare/${{ steps.release-date.outputs.base_tag }}...rolling-${{ steps.release-date.outputs.date }}"
-          files: release-assets/*
+          files: release-assets/v*
           fail_on_unmatched_files: true
-          generate_release_notes: true
           make_latest: true
