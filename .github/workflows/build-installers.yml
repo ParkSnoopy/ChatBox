@@ -228,15 +228,21 @@ jobs:
       contents: write
 
     steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
       - name: Download build artifacts
         uses: actions/download-artifact@v8
         with:
           path: release-assets
           merge-multiple: true
 
-      - name: Set release date
+      - name: Set release metadata
         id: release-date
-        run: echo "date=$(date +%Y%m%d)" >> "$GITHUB_OUTPUT"
+        run: |
+          version="$(node -p "require('./release/app/package.json').version")"
+          echo "date=$(date +%Y%m%d)" >> "$GITHUB_OUTPUT"
+          echo "base_tag=v${version}" >> "$GITHUB_OUTPUT"
 
       - name: Create or move rolling and latest tags to this build
         uses: actions/github-script@v9
@@ -310,7 +316,7 @@ jobs:
           tag_name: rolling-${{ steps.release-date.outputs.date }}
           target_commitish: ${{ github.sha }}
           name: Release ${{ steps.release-date.outputs.date }}
-          body: "**Full Changelog**: ${{ github.server_url }}/${{ github.repository }}/commits/rolling-${{ steps.release-date.outputs.date }}"
+          body: "**Full Changelog**: ${{ github.server_url }}/${{ github.repository }}/compare/${{ steps.release-date.outputs.base_tag }}...rolling-${{ steps.release-date.outputs.date }}"
           files: release-assets/v*
           fail_on_unmatched_files: true
           make_latest: true
