@@ -3,7 +3,7 @@ import html2pdf from 'html2pdf.js'
 const PDF_FRAME_WIDTH_PIXELS = 794
 
 export const PDF_RENDER_OPTIONS = {
-  margin: 0,
+  margin: [12, 12, 12, 12] as [number, number, number, number],
   image: { type: 'jpeg' as const, quality: 0.98 },
   enableLinks: true,
   html2canvas: {

@@ -90,6 +90,7 @@ function Markdown(props: {
   className?: string
   generating?: boolean
   forceColorScheme?: 'light' | 'dark'
+  exportMode?: boolean
 }) {
   const {
     children,
@@ -100,6 +101,7 @@ function Markdown(props: {
     className,
     generating,
     forceColorScheme,
+    exportMode,
   } = props
 
   const codeFences = useMemo(() => (children.match(/```/g) || []).length, [children])
@@ -130,6 +132,7 @@ function Markdown(props: {
                 enableMermaidRendering={enableMermaidRendering}
                 generating={generating && generatingCodeIndex === codeIndex}
                 forceColorScheme={forceColorScheme}
+                exportMode={exportMode}
               />
             )
           },
@@ -143,8 +146,17 @@ function Markdown(props: {
               }}
             />
           ),
+          ...(exportMode ? { pre: ({ children }: { children?: ReactNode }) => <>{children}</> } : {}),
         }),
-        [uniqueId, hiddenCodeCopyButton, enableMermaidRendering, generating, generatingCodeIndex, forceColorScheme]
+        [
+          uniqueId,
+          hiddenCodeCopyButton,
+          enableMermaidRendering,
+          generating,
+          generatingCodeIndex,
+          forceColorScheme,
+          exportMode,
+        ]
       )}
     >
       {enableLaTeXRendering ? latex.processLaTeX(children) : children}
@@ -163,9 +175,18 @@ export const CodeRenderer = memo(
     generating?: boolean
     enableMermaidRendering?: boolean
     forceColorScheme?: 'light' | 'dark'
+    exportMode?: boolean
   }) => {
     const theme = useTheme()
-    const { children, className, hiddenCodeCopyButton, generating, enableMermaidRendering, forceColorScheme } = props
+    const {
+      children,
+      className,
+      hiddenCodeCopyButton,
+      generating,
+      enableMermaidRendering,
+      forceColorScheme,
+      exportMode,
+    } = props
     const language = /language-(\w+)/.exec(className || '')?.[1] || 'text'
     if (!String(children).includes('\n')) {
       return <InlineCode className={className}>{children}</InlineCode>
@@ -182,6 +203,7 @@ export const CodeRenderer = memo(
           language={language}
           generating={generating}
           forceColorScheme={forceColorScheme}
+          exportMode={exportMode}
         >
           {children}
         </BlockCode>
@@ -305,6 +327,7 @@ type BlockCodeProps = {
   hiddenCodeCopyButton?: boolean
   generating?: boolean
   forceColorScheme?: 'light' | 'dark'
+  exportMode?: boolean
 }
 
 const CodeIcons: { [key: string]: ElementType<IconProps> } = {
@@ -394,7 +417,15 @@ const ShikiCodeBlock = memo(({ code, language, theme }: { code: string; language
 })
 
 const BlockCode = memo(
-  ({ children, uniqueId, hiddenCodeCopyButton, language, generating, forceColorScheme }: BlockCodeProps) => {
+  ({
+    children,
+    uniqueId,
+    hiddenCodeCopyButton,
+    language,
+    generating,
+    forceColorScheme,
+    exportMode,
+  }: BlockCodeProps) => {
     const { t } = useTranslation()
     const computedColorScheme = useComputedColorScheme()
     const colorScheme = forceColorScheme || computedColorScheme
@@ -459,6 +490,15 @@ const BlockCode = memo(
       event.stopPropagation()
       event.preventDefault()
       toggleCollapsed()
+    }
+
+    if (exportMode) {
+      return (
+        <div className="export-code-block">
+          <div className="export-code-language">{languageName}</div>
+          <ShikiCodeBlock code={children} language={language} theme={shikiTheme} />
+        </div>
+      )
     }
 
     return (

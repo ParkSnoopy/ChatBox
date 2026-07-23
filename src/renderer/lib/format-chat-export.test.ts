@@ -1,10 +1,11 @@
-import { describe, expect, it, vi } from 'vitest'
 import type { SessionThread } from '@shared/types'
+import { describe, expect, it, vi } from 'vitest'
 
 // The formatters import Markdown (which pulls in UI stores) for HTML rendering.
 // Stub it so the pure text/markdown paths can be tested in isolation.
 vi.mock('@/components/Markdown', () => ({
-  default: ({ children }: { children: string }) => children,
+  default: ({ children, exportMode }: { children: string; exportMode?: boolean }) =>
+    exportMode ? `MOCK_EXPORT_MARKDOWN:${children}` : children,
   BlockCodeCollapsedStateProvider: ({ children }: { children: unknown }) => children,
 }))
 vi.mock('@/storage', () => ({
@@ -16,6 +17,10 @@ vi.mock('@mantine/core', () => ({
 // vitest doesn't run Vite's ?raw asset pipeline; stub the vendored KaTeX CSS.
 vi.mock('../static/katex-export.css?raw', () => ({
   default: '@font-face{font-family:KaTeX_Main;src:url(data:font/woff2;base64,AAAA)}',
+}))
+vi.mock('../static/chat-export.css?raw', () => ({
+  default:
+    '.document{max-width:860px}.katex-display{overflow-x:auto}.katex .katex-mathml{position:static}.katex .katex-html{display:none}.export-code-block{border:1px solid}',
 }))
 
 import { formatChatAsHtml, formatChatAsMarkdown, formatChatAsPdfHtml, formatChatAsTxt } from '@/lib/format-chat'
@@ -85,6 +90,16 @@ describe('export toggles', () => {
     const def = await formatChatAsHtml('Session', [makeThread()])
     expect(def).not.toContain('helpful assistant')
     expect(def).not.toContain('think about this')
+    expect(def).toContain('class="document"')
+    expect(def).toContain('class="markdown-body"')
+    expect(def).toContain('MOCK_EXPORT_MARKDOWN:')
+    expect(def).toContain('.katex-display{overflow-x:auto}')
+    expect(def).toContain('.katex .katex-mathml{position:static}')
+    expect(def).toContain('.katex .katex-html{display:none}')
+    expect(def).not.toContain('data:font/woff2;base64')
+    expect(def).not.toContain('cdn.tailwindcss.com')
+    expect(def).not.toContain('cdn.jsdelivr.net')
+    expect(def).not.toContain('<script')
     const on = await formatChatAsHtml('Session', [makeThread()], { includeSystemPrompt: true, includeReasoning: true })
     expect(on).toContain('helpful assistant')
     expect(on).toContain('think about this')

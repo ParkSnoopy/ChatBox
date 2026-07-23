@@ -6,13 +6,13 @@ All notable changes to the Community Edition fork are documented here.
 
 ### Add
 
-- Export chat to PDF: conversations render as a single continuous long page (A4 width, content-height page) via an offscreen Electron print window, preserving markdown, code highlighting, and KaTeX-typeset LaTeX so transcripts can be shared with a team without reformatting; web falls back to the browser print dialog and mobile saves the print-ready HTML.
+- Export chats as polished, portable HTML documents with an Inkwell-inspired reading theme, static code blocks, responsive tables, and native MathML equations, or as paginated A4 PDFs with consistent per-page margins.
 - Export-chat toggles to include system-prompt messages and assistant reasoning blocks across Markdown, TXT, HTML, and PDF formats (both excluded by default).
 
 ### Fix
 
 - Restore packaged Office/PDF parsing by reproducibly shipping OfficeParser and its optional native canvas dependency outside the main bundle; lazy parser loading no longer evaluates PDF.js during application startup or crashes with `DOMMatrix is not defined`.
-- Generate paginated A4 conversation PDFs entirely in JavaScript with pnpm-managed `html2pdf.js`, without Electron `printToPDF`, browser print dialogs, or system print functions.
+- Generate paginated A4 conversation PDFs entirely in JavaScript with pnpm-managed `html2pdf.js` and clean 12 mm margins on every page, without Electron `printToPDF`, browser print dialogs, or system print functions.
 - Publish rolling Community Edition releases on every push to `chatbox-ce` with versioned platform packages only and one Full Changelog comparison from the current version tag; omit generated Linux updater metadata from release assets.
 - Add breathing room between Conversation Settings controls and the right-side scrollbar.
 - Point Community Edition download, support, clone, and release documentation at this repository instead of upstream commercial distribution.

@@ -6,6 +6,7 @@ import * as base64 from '@/packages/base64'
 import storage from '@/storage'
 import type { ExportChatOptions, Message, MessageToolCallPart, SessionThread } from '../../shared/types'
 import { getMessageText } from '../../shared/utils/message'
+import chatExportCss from '../static/chat-export.css?raw'
 import { getKatexCssForExport } from './katex-export'
 
 type NormalizedExportOptions = Required<ExportChatOptions>
@@ -151,16 +152,16 @@ function renderToolCallTxt(summary: ToolCallSummary): string {
 }
 
 function renderToolCallHtml(summary: ToolCallSummary): string {
-  let html = '<div class="mt-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm">\n'
-  html += `<p class="font-semibold text-sm">${escapeHtml(summary.toolName)} <span class="text-xs text-slate-500">(state: ${escapeHtml(summary.state)})</span></p>\n`
+  let html = '<div class="tool-call mt-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm">\n'
+  html += `<p class="tool-call-title font-semibold text-sm">${escapeHtml(summary.toolName)} <span class="tool-call-state text-xs text-slate-500">(state: ${escapeHtml(summary.state)})</span></p>\n`
   const argsText = stringifyDataForExport(summary.args)
   if (argsText) {
-    html += '<p class="text-xs text-slate-500 mt-1 mb-1">Args</p>\n'
+    html += '<p class="tool-call-label text-xs text-slate-500 mt-1 mb-1">Args</p>\n'
     html += `<pre class="bg-white border border-slate-200 rounded p-2 text-xs whitespace-pre-wrap overflow-x-auto">${escapeHtml(argsText)}</pre>\n`
   }
   const resultText = stringifyDataForExport(summary.result)
   if (resultText) {
-    html += '<p class="text-xs text-slate-500 mt-2 mb-1">Result</p>\n'
+    html += '<p class="tool-call-label text-xs text-slate-500 mt-2 mb-1">Result</p>\n'
     html += `<pre class="bg-white border border-slate-200 rounded p-2 text-xs whitespace-pre-wrap overflow-x-auto">${escapeHtml(resultText)}</pre>\n`
   }
   html += '</div>\n'
@@ -315,39 +316,43 @@ export function formatChatAsTxt(sessionName: string, threads: SessionThread[], o
   return content
 }
 
+function renderMarkdownForHtmlExport(markdown: string): string {
+  const rendered = ReactDOMServer.renderToStaticMarkup(
+    <MantineProvider withCssVariables={false} withGlobalClasses={false}>
+      <BlockCodeCollapsedStateProvider defaultCollapsed={false}>
+        <Markdown hiddenCodeCopyButton forceColorScheme="light" exportMode>
+          {markdown}
+        </Markdown>
+      </BlockCodeCollapsedStateProvider>
+    </MantineProvider>
+  )
+  return `<div class="markdown-body">${rendered}</div>`
+}
+
 export async function formatChatAsHtml(sessionName: string, threads: SessionThread[], options?: ExportChatOptions) {
   const opts = normalizeExportOptions(options)
   const visibleThreads = filterThreadMessages(threads, opts)
-  let content = '<div class="prose-sm">\n'
+  const parts: string[] = []
   for (let i = 0; i < visibleThreads.length; i++) {
     const thread = visibleThreads[i]
-    content += `<h2>${i + 1}. ${thread.name}</h2>\n`
+    parts.push('<section class="thread">')
+    parts.push(`<h2 class="thread-title">${escapeHtml(`${i + 1}. ${thread.name}`)}</h2>`)
     for (const msg of thread.messages) {
       const attachments = getAttachmentNames(msg)
       const toolCallSummaries = collectToolCallSummaries(msg)
       const renderedToolCalls = new Set<string>()
       const reasoningText = opts.includeReasoning ? getReasoningText(msg) : ''
-      content += '<div class="mb-4">\n'
-      if (msg.role !== 'assistant') {
-        content += `<p class="text-green-500 text-lg"><b>${msg.role.toUpperCase()}: </b></p>\n`
-      } else {
-        content += `<p class="text-blue-500 text-lg"><b>${msg.role.toUpperCase()}: </b></p>\n`
-      }
+      const roleClass =
+        msg.role === 'assistant' ? 'role-assistant' : msg.role === 'system' ? 'role-system' : 'role-user'
+      parts.push('<section class="message">')
+      parts.push(`<p class="role ${roleClass}">${escapeHtml(msg.role.toUpperCase())}</p>`)
       if (reasoningText) {
-        content += '<details class="reasoning-block">\n'
-        content += '<summary>Reasoning</summary>\n'
-        content += ReactDOMServer.renderToStaticMarkup(
-          <MantineProvider>
-            <BlockCodeCollapsedStateProvider defaultCollapsed={false}>
-              <Markdown hiddenCodeCopyButton forceColorScheme="dark">
-                {reasoningText}
-              </Markdown>
-            </BlockCodeCollapsedStateProvider>
-          </MantineProvider>
-        )
-        content += '</details>\n'
+        parts.push('<details class="reasoning-block">')
+        parts.push('<summary>Reasoning</summary>')
+        parts.push(renderMarkdownForHtmlExport(reasoningText))
+        parts.push('</details>')
       }
-      for (const p of msg.contentParts) {
+      for (const p of msg.contentParts ?? []) {
         if (p.type === 'tool-call') {
           if (renderedToolCalls.has(p.toolCallId)) {
             continue
@@ -356,21 +361,12 @@ export async function formatChatAsHtml(sessionName: string, threads: SessionThre
           if (!summary) {
             continue
           }
-          content += renderToolCallHtml(summary)
+          parts.push(renderToolCallHtml(summary))
           renderedToolCalls.add(p.toolCallId)
           continue
         }
         if (p.type === 'text') {
-          content += ReactDOMServer.renderToStaticMarkup(
-            <MantineProvider>
-              <BlockCodeCollapsedStateProvider defaultCollapsed={false}>
-                {/* 导出页面没有 theme，代码块应该总是使用 dark 否则 color scheme 看不清 */}
-                <Markdown hiddenCodeCopyButton forceColorScheme="dark">
-                  {p.text}
-                </Markdown>
-              </BlockCodeCollapsedStateProvider>
-            </MantineProvider>
-          )
+          parts.push(renderMarkdownForHtmlExport(p.text))
         } else if (p.type === 'image') {
           if (p.storageKey) {
             let url = ''
@@ -385,48 +381,45 @@ export async function formatChatAsHtml(sessionName: string, threads: SessionThre
             } else if ('url' in p) {
               url = p.url as string
             }
-            content += `<img src="${url}" class="my-2" />\n`
+            if (url) {
+              parts.push(`<img src="${escapeHtml(url)}" class="message-image" alt="" />`)
+            }
           }
         }
       }
       if (attachments.length > 0) {
-        content += '<div class="mt-2">\n'
-        content += '<p class="font-semibold text-sm mb-1">Attachments:</p>\n'
-        content += '<ul class="list-disc pl-6 text-sm text-slate-600">\n'
+        parts.push('<div class="attachments">')
+        parts.push('<p class="attachments-title">Attachments:</p>')
+        parts.push('<ul>')
         for (const name of attachments) {
-          content += `<li>${escapeHtml(name)}</li>\n`
+          parts.push(`<li>${escapeHtml(name)}</li>`)
         }
-        content += '</ul>\n'
-        content += '</div>\n'
+        parts.push('</ul>')
+        parts.push('</div>')
       }
-      content += '</div>\n'
+      parts.push('</section>')
     }
-    content += '<hr />\n'
+    parts.push('</section>')
+    if (i < visibleThreads.length - 1) {
+      parts.push('<hr class="thread-separator" />')
+    }
   }
-  content += '</div>\n'
-  return `
-<!DOCTYPE html>
+  return `<!DOCTYPE html>
 <html>
 <head>
-    <meta charset="utf-8">
-    <title>${sessionName}</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
-    <script>
-        tailwind.config = {
-        }
-    </script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escapeHtml(sessionName)}</title>
+  <style>${chatExportCss}</style>
 </head>
-<body class='bg-slate-100'>
-    <div class='mx-auto max-w-5xl shadow-md prose bg-white px-2 py-4'>
-        <h1 class='my-4 h-8'>${sessionName}</h1>
-        <hr />
-        ${content}
-        <hr />
-        <p>Chatbox</p>
-    </div>
+<body>
+  <main id="write" class="document">
+    <header class="document-header">
+      <h1 class="document-title">${escapeHtml(sessionName)}</h1>
+    </header>
+    ${parts.join('\n')}
+    <footer class="document-footer">Chatbox</footer>
+  </main>
 </body>
 </html>
 `
@@ -539,7 +532,7 @@ export async function formatChatAsPdfHtml(sessionName: string, threads: SessionT
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    padding: 32px 40px;
+    padding: 0;
     background: #ffffff;
     color: #1f2328;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;

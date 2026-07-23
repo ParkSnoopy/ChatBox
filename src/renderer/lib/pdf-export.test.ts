@@ -29,6 +29,7 @@ describe('renderElementToPdf', () => {
     expect(set).toHaveBeenCalledWith(PDF_RENDER_OPTIONS)
     expect(from).toHaveBeenCalledWith(element)
     expect(outputPdf).toHaveBeenCalledWith('blob')
+    expect(PDF_RENDER_OPTIONS.margin).toEqual([12, 12, 12, 12])
     expect(PDF_RENDER_OPTIONS.jsPDF).toMatchObject({ format: 'a4', orientation: 'portrait', unit: 'mm' })
   })
 
