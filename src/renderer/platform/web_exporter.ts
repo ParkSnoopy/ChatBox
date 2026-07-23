@@ -1,9 +1,7 @@
-import type { Exporter } from './interfaces'
 import * as base64 from '@/packages/base64'
+import type { Exporter } from './interfaces'
 
 export default class WebExporter implements Exporter {
-  constructor() {}
-
   async exportBlob(filename: string, blob: Blob, encoding?: 'utf8' | 'ascii' | 'utf16') {
     var eleLink = document.createElement('a')
     eleLink.download = filename
@@ -68,20 +66,10 @@ export default class WebExporter implements Exporter {
     document.body.removeChild(eleLink)
   }
 
-  async exportPdf(_filename: string, printHtml: string) {
-    // Web fallback: open the print-ready document and let the user save it as
-    // PDF from the browser's print dialog ("Save as PDF" destination).
-    const printWindow = window.open('', '_blank')
-    if (!printWindow) {
-      // Popup blocked — download the print HTML so nothing is lost.
-      await this.exportTextFile(_filename.replace(/\.pdf$/i, '') + '.html', printHtml)
-      return
-    }
-    printWindow.document.write(printHtml)
-    printWindow.document.close()
-    printWindow.focus()
-    // Wait for fonts/images to settle before invoking the print dialog.
-    setTimeout(() => printWindow.print(), 500)
+  async exportPdf(filename: string, printHtml: string) {
+    const { renderHtmlToPdf } = await import('@/lib/pdf-export')
+    const pdf = await renderHtmlToPdf(printHtml)
+    await this.exportBlob(filename, pdf)
   }
 
   async exportStreamingJson(filename: string, dataCallback: () => AsyncGenerator<string, void, unknown>) {

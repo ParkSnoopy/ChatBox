@@ -12,11 +12,11 @@ import { IndexedDBSessionMetaStorage, type SessionMetaStorage } from '@/storage/
 import { IndexedDBTaskSessionStorage, type TaskSessionStorage } from '@/storage/TaskSessionStorage'
 import { rememberFileNativePath } from '@/utils/file-native-path'
 import { getOS } from '../packages/navigator'
+import DesktopExporter from './desktop_exporter'
 import type { Platform, PlatformType } from './interfaces'
 import DesktopKnowledgeBaseController from './knowledge-base/desktop-controller'
 import DesktopSessionAttachmentRagController from './session-attachment-rag/desktop-controller'
-import DesktopExporter from './desktop_exporter'
-import WebExporter from './web_exporter'
+import type WebExporter from './web_exporter'
 import { parseTextFileLocally } from './web_platform_utils'
 
 const log = getLogger('desktop-platform')
@@ -37,7 +37,7 @@ export default class DesktopPlatform implements Platform {
   public ipc: ElectronIPC
   constructor(ipc: ElectronIPC) {
     this.ipc = ipc
-    this.exporter = new DesktopExporter(ipc)
+    this.exporter = new DesktopExporter()
   }
 
   public getStorageType(): string {

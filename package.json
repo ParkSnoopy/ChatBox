@@ -186,6 +186,7 @@
     "form-data": "4",
     "gray-matter": "4",
     "highlight.js": "11",
+    "html2pdf.js": "0.14",
     "husky": "9",
     "i18next": "26",
     "i18next-parser": "9",

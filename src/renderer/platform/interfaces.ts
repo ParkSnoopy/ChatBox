@@ -156,9 +156,8 @@ export interface Exporter {
   exportByUrl: (filename: string, url: string) => Promise<void>
   exportStreamingJson: (filename: string, dataCallback: () => AsyncGenerator<string, void, unknown>) => Promise<void>
   /**
-   * Export print-ready HTML as a PDF. Desktop renders it offscreen and saves a
-   * real single-long-page PDF; web opens the browser print dialog; mobile falls
-   * back to exporting the print HTML itself.
+   * Convert print-ready HTML to PDF entirely in the renderer and save it through
+   * the platform's normal blob export path.
    */
   exportPdf: (filename: string, printHtml: string) => Promise<void>
 }

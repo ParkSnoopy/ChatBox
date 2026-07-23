@@ -87,10 +87,10 @@ export default class MobileExporter implements Exporter {
   }
 
   async exportPdf(filename: string, printHtml: string) {
-    // Mobile has no offscreen print pipeline; save the print-ready HTML so the
-    // conversation can be opened and printed/shared as PDF from any viewer.
-    log.info('exportPdf fallback to print HTML', { filename })
-    await this.exportTextFile(filename.replace(/\.pdf$/i, '') + '.html', printHtml)
+    log.info('exportPdf called', { filename })
+    const { renderHtmlToPdf } = await import('@/lib/pdf-export')
+    const pdf = await renderHtmlToPdf(printHtml)
+    await this.exportBlob(filename, pdf)
   }
 
   private async writeStreamingContent(filename: string, dataCallback: () => AsyncGenerator<string, void, unknown>) {

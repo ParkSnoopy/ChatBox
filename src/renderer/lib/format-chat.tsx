@@ -435,9 +435,8 @@ export async function formatChatAsHtml(sessionName: string, threads: SessionThre
 /**
  * Self-contained, print-optimized HTML used for PDF export. Unlike the regular
  * HTML export it relies on inline CSS (no CDN) so it renders identically inside
- * a hidden Electron print window, a browser print dialog, or a saved file —
- * preserving markdown, code highlighting and KaTeX-rendered LaTeX as a single
- * continuous long page.
+ * the renderer's JavaScript PDF pipeline, preserving markdown, code highlighting
+ * and KaTeX-rendered LaTeX without invoking a browser or system print function.
  */
 export async function formatChatAsPdfHtml(sessionName: string, threads: SessionThread[], options?: ExportChatOptions) {
   const opts = normalizeExportOptions(options)
@@ -571,8 +570,7 @@ export async function formatChatAsPdfHtml(sessionName: string, threads: SessionT
   .attachments ul { margin: 0; padding-left: 22px; }
   .thread-sep { border: none; border-top: 1px solid #e5e7eb; margin: 24px 0; }
   .footer { margin-top: 28px; padding-top: 10px; border-top: 1px solid #e5e7eb; color: #9ca3af; font-size: 12px; }
-  /* Keep a message from splitting mid-paragraph where the engine honors it,
-     but never force a break — content flows as one long continuous page. */
+  /* Keep complex blocks together when they fit on an A4 page. */
   .message { break-inside: auto; }
   pre, blockquote, table { break-inside: avoid; }
   @page { margin: 12mm; }
