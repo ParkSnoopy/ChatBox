@@ -3,8 +3,8 @@ name: Build Installers
 on:
   workflow_dispatch:
   push:
-    tags:
-      - "v*"
+    branches:
+      - chatbox-ce
 
 permissions:
   contents: read
@@ -215,6 +215,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+
   publish-release:
     name: Publish Rolling Release
     needs:
@@ -273,6 +274,40 @@ jobs:
                   sha: context.sha,
                 })
               }
+            }
+
+      - name: Remove existing dated release assets
+        uses: actions/github-script@v9
+        env:
+          RELEASE_TAG: rolling-${{ steps.release-date.outputs.date }}
+        with:
+          script: |
+            const owner = context.repo.owner
+            const repo = context.repo.repo
+            let release
+
+            try {
+              release = await github.rest.repos.getReleaseByTag({
+                owner,
+                repo,
+                tag: process.env.RELEASE_TAG,
+              })
+            } catch (error) {
+              if (error.status !== 404) throw error
+            }
+
+            if (release) {
+              const assets = await github.paginate(github.rest.repos.listReleaseAssets, {
+                owner,
+                repo,
+                release_id: release.data.id,
+                per_page: 100,
+              })
+              await Promise.all(
+                assets.map(({ id: asset_id }) =>
+                  github.rest.repos.deleteReleaseAsset({ owner, repo, asset_id })
+                )
+              )
             }
 
       - name: Create or update dated release

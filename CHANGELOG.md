@@ -7,12 +7,12 @@ All notable changes to the Community Edition fork are documented here.
 ### Fix
 
 - Use the `packageManager` pnpm version, current GitHub Actions, and latest Node.js 22 release in installer CI, removing the duplicate pnpm version failure.
-- Preserve unrelated and manually attached assets when updating a dated rolling release.
 
 ### Update
 
 - Added a GitHub Actions installer workflow for signed Android ARM APKs, a Windows x64 portable ZIP, and a Linux x86_64 AppImage with standardized `v<version>-<target-triple>.<extension>` release names.
 - Added dated `rolling-YYYYMMDD` GitHub Release publishing that creates missing rolling and `latest` tags, force-moves existing tags, omits generated Linux updater metadata, and links one Full Changelog comparison from the current version tag.
+- Match `heavy-dev` release publishing: build on every `chatbox-ce` push and replace existing dated-release assets before publishing.
 
 - Standardized the Electron and Android application ID on `com.chatbox.app` and added a CI assertion for the generated Android package.
 - Aligned the root and packaged-app npm metadata on `com.chatbox.app` while keeping the display name `Chatbox`.
