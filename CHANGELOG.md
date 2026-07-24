@@ -7,6 +7,8 @@ All notable changes to the Community Edition fork are documented here.
 ### Fix
 
 - Use the `packageManager` pnpm version, current GitHub Actions, and latest Node.js 22 release in installer CI, removing the duplicate pnpm version failure.
+- Check for desktop releases by comparing the build commit with the `latest` tag instead of fetching removed electron-updater metadata.
+- Quit the desktop application and stop its MCP and sandbox processes when the last window closes instead of keeping a tray process alive.
 
 ### Update
 
@@ -25,7 +27,6 @@ All notable changes to the Community Edition fork are documented here.
 - Made local document parsing the desktop default; retained MinerU as an optional user-configured knowledge-base parser.
 - Switched session attachment embeddings from the removed hosted provider to OpenAI `text-embedding-3-small` using the user's configured credentials.
 - Replaced Chatbox-hosted MCP definitions with local and user-managed MCP configuration.
-- Changed desktop updates to electron-builder's configured GitHub provider.
 - Changed the Electron application ID to `com.chatbox.app`.
 - Bundled legacy demo and copilot artwork locally instead of loading it from Chatbox-hosted URLs.
 

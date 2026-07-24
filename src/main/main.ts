@@ -15,7 +15,7 @@ import './legacy-database-migration'
 
 import fs from 'node:fs'
 import { randomUUID } from 'node:crypto'
-import { app, BrowserWindow, dialog, globalShortcut, ipcMain, Menu, nativeTheme, session, shell, Tray } from 'electron'
+import { app, BrowserWindow, dialog, globalShortcut, ipcMain, nativeTheme, session, shell } from 'electron'
 import electronDebug from 'electron-debug'
 import log from 'electron-log/main'
 import os from 'os'
@@ -29,12 +29,12 @@ import * as autoLauncher from './autoLauncher'
 import { handleDeepLink } from './deeplinks'
 import { parseFile } from './file-parser'
 import { readability } from './readability'
-import Locale from './locales'
 import * as mcpIpc from './mcp/ipc-stdio-transport'
 import MenuBuilder from './menu'
 import { registerOAuthHandlers } from './oauth'
 import * as proxy from './proxy'
 import { registerSandboxHandlers } from './sandbox'
+import { killRunningCommand } from './sandbox/manager'
 import { registerSkillsHandlers } from './skills'
 import {
   delStoreBlob,
@@ -151,7 +151,6 @@ log.info(`📱 URL Scheme registered: ${PROTOCOL_SCHEME}://`)
 // --------- 全局变量 ---------
 
 let mainWindow: BrowserWindow | null = null
-let tray: Tray | null = null
 
 // --------- 快捷键 ---------
 
@@ -228,66 +227,6 @@ function registerShortcuts(shortcutSetting?: ShortcutSetting) {
 
 function unregisterShortcuts() {
   return globalShortcut.unregisterAll()
-}
-
-// --------- Tray 图标 ---------
-
-function createTray() {
-  const locale = new Locale()
-  let iconPath = getAssetPath('icon.png')
-  if (process.platform === 'darwin') {
-    // 生成 iconTemplate.png 的命令
-    // gm convert -background none ./iconTemplateRawPreview.png -resize 130% -gravity center -extent 512x512 iconTemplateRaw.png
-    // gm convert ./iconTemplateRaw.png -colorspace gray -negate -threshold 50% -resize 16x16 -units PixelsPerInch -density 72 iconTemplate.png
-    // gm convert ./iconTemplateRaw.png -colorspace gray -negate -threshold 50% -resize 64x64 -units PixelsPerInch -density 144 iconTemplate@2x.png
-    iconPath = getAssetPath('iconTemplate.png')
-  } else if (process.platform === 'win32') {
-    iconPath = getAssetPath('icon.ico')
-  }
-  tray = new Tray(iconPath)
-  const contextMenu = Menu.buildFromTemplate([
-    {
-      label: locale.t('Show/Hide'),
-      click: showOrHideWindow,
-      accelerator: getSettings().shortcuts.quickToggle,
-    },
-    {
-      label: locale.t('Exit'),
-      click: () => app.quit(),
-      accelerator: 'Command+Q',
-    },
-  ])
-  tray.setToolTip('Chatbox')
-  tray.setContextMenu(contextMenu)
-  tray.on('double-click', showOrHideWindow)
-  return tray
-}
-
-function ensureTray() {
-  if (tray) {
-    log.info('tray: already exists')
-    return tray
-  }
-  try {
-    createTray()
-    log.info('tray: created')
-  } catch (e) {
-    log.error('tray: failed to create', e)
-  }
-}
-
-function destroyTray() {
-  if (!tray) {
-    log.info('tray: skip destroy because it does not exist')
-    return
-  }
-  try {
-    tray.destroy()
-    tray = null
-    log.info('tray: destroyed')
-  } catch (e) {
-    log.error('tray: failed to destroy', e)
-  }
 }
 
 // --------- 开发模式 ---------
@@ -499,11 +438,7 @@ if (!gotTheLock) {
   })
 
   app.on('window-all-closed', () => {
-    // Respect the OSX convention of having the application in memory even
-    // after all windows have been closed
-    // if (process.platform !== 'darwin') {
-    //     app.quit()
-    // }
+    app.quit()
   })
 
   app
@@ -512,7 +447,6 @@ if (!gotTheLock) {
       await knowledgeBaseInitPromise
       await createWindow()
       await initializeSessionAttachmentRagAfterAppReady()
-      ensureTray()
       // Remove this if your app does not use auto updates
       // eslint-disable-next-line
       new AppUpdater(() => mainWindow)
@@ -563,10 +497,7 @@ if (!gotTheLock) {
           log.error('shortcut: failed to unregister', e)
         }
         mcpIpc.closeAllTransports()
-        destroyTray()
-      })
-      app.on('before-quit', () => {
-        destroyTray()
+        killRunningCommand()
       })
     })
     .catch((err: unknown) => log.error('App initialization failed:', err))

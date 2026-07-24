@@ -1,38 +1,19 @@
 import { create } from 'zustand'
-import { t } from 'i18next'
 import platform from '@/platform'
 
-export type UpdateStatus = 'idle' | 'checking' | 'up-to-date' | 'available' | 'downloading' | 'downloaded' | 'error'
+export type UpdateStatus = 'idle' | 'checking' | 'up-to-date' | 'available' | 'error'
 
 interface UpdateState {
   status: UpdateStatus
-  progress: number
-  version: string | null
+  commitHash: string | null
   error: string | null
-  dismissedVersion: string | null
 }
 
-interface UpdateActions {
-  dismiss(): void
-}
-
-export const useUpdateStore = create<UpdateState & UpdateActions>((set, get) => ({
+export const useUpdateStore = create<UpdateState>(() => ({
   status: 'idle',
-  progress: 0,
-  version: null,
+  commitHash: null,
   error: null,
-  dismissedVersion: null,
-
-  dismiss() {
-    set({ dismissedVersion: get().version })
-  },
 }))
-
-export function installUpdate() {
-  platform.installUpdate().catch(() => {
-    useUpdateStore.setState({ status: 'error', error: t('Update failed') })
-  })
-}
 
 let initialized = false
 
@@ -52,11 +33,9 @@ export function initUpdateListeners() {
 
   if (platform.onUpdaterAvailable) {
     platform.onUpdaterAvailable((data) => {
-      const { dismissedVersion } = useUpdateStore.getState()
       useUpdateStore.setState({
         status: 'available',
-        version: data.version,
-        dismissedVersion: dismissedVersion === data.version ? dismissedVersion : null,
+        commitHash: data.commitHash,
       })
     })
   }
@@ -77,29 +56,9 @@ export function initUpdateListeners() {
     })
   }
 
-  if (platform.onUpdaterProgress) {
-    platform.onUpdaterProgress((data) => {
-      const { progress, status } = useUpdateStore.getState()
-      if (status === 'downloading' && progress === data.percent) return
-      useUpdateStore.setState({ status: 'downloading', progress: data.percent })
-    })
-  }
-
-  if (platform.onUpdaterDownloaded) {
-    platform.onUpdaterDownloaded((data) => {
-      const { dismissedVersion } = useUpdateStore.getState()
-      useUpdateStore.setState({
-        status: 'downloaded',
-        version: data.version,
-        progress: 100,
-        dismissedVersion: dismissedVersion === data.version ? dismissedVersion : null,
-      })
-    })
-  }
-
   if (platform.onUpdaterError) {
     platform.onUpdaterError((data) => {
-      useUpdateStore.setState({ status: 'error', error: data.message, progress: 0 })
+      useUpdateStore.setState({ status: 'error', error: data.message })
     })
   }
 }

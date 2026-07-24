@@ -15,6 +15,7 @@ concurrency:
 
 env:
   CI: true
+  CHATBOX_BUILD_COMMIT: ${{ github.sha }}
   DO_NOT_TRACK: "1"
   npm_config_update_notifier: "false"
 

@@ -1,10 +1,12 @@
 import type { BrowserWindow } from 'electron'
 import { ipcMain } from 'electron'
-import { autoUpdater } from 'electron-updater'
+import { getLatestReleaseCommit, isDifferentReleaseCommit } from './release-update'
 import { getSettings } from './store-node'
 import { getLogger } from './util'
 
 const log = getLogger('app-updater')
+const BUILD_COMMIT = process.env.CHATBOX_BUILD_COMMIT || ''
+const COMMIT_HASH_PATTERN = /^[0-9a-f]{40}$/i
 
 function sendToRenderer(win: BrowserWindow | null, channel: string, data?: unknown) {
   if (win && !win.isDestroyed()) {
@@ -15,69 +17,20 @@ function sendToRenderer(win: BrowserWindow | null, channel: string, data?: unkno
 export class AppUpdater {
   private getWindow: () => BrowserWindow | null
   private isChecking = false
-  private suppressError = false
 
   constructor(getWindow: () => BrowserWindow | null) {
     this.getWindow = getWindow
-
-    log.transports.file.level = 'info'
-    autoUpdater.logger = log
-    autoUpdater.autoDownload = true
-    autoUpdater.autoInstallOnAppQuit = true
-
-    autoUpdater.on('checking-for-update', () => {
-      sendToRenderer(this.getWindow(), 'updater:checking')
-    })
-
-    autoUpdater.on('update-available', (info) => {
-      sendToRenderer(this.getWindow(), 'updater:available', { version: info.version })
-    })
-
-    autoUpdater.on('update-not-available', () => {
-      sendToRenderer(this.getWindow(), 'updater:not-available')
-    })
-
-    autoUpdater.on('download-progress', (progress) => {
-      sendToRenderer(this.getWindow(), 'updater:progress', {
-        percent: Math.round(progress.percent),
-        bytesPerSecond: progress.bytesPerSecond,
-        transferred: progress.transferred,
-        total: progress.total,
-      })
-    })
-
-    autoUpdater.on('update-downloaded', (info) => {
-      sendToRenderer(this.getWindow(), 'updater:downloaded', { version: info.version })
-    })
-
-    autoUpdater.on('error', (err) => {
-      log.error('auto_updater error:', err)
-      // Suppress error events during feed URL fallback to avoid false error flashes
-      if (!this.suppressError) {
-        sendToRenderer(this.getWindow(), 'updater:error', { message: err?.message || 'Unknown error' })
-      }
-    })
 
     // Guard against double-registration (defensive — AppUpdater is singleton)
     ipcMain.removeHandler('updater:check')
     ipcMain.handle('updater:check', async () => {
       if (this.isChecking) return { started: false }
       try {
-        const result = await this.tryUpdate()
-        // electron-updater returns null without firing events in dev mode or when all URLs fail
-        if (!result) sendToRenderer(this.getWindow(), 'updater:not-available')
+        await this.tryUpdate()
       } catch (e) {
         log.error('auto_updater: check failed', e)
-        sendToRenderer(this.getWindow(), 'updater:error', {
-          message: e instanceof Error ? e.message : 'Unknown error',
-        })
       }
       return { started: true }
-    })
-
-    ipcMain.removeHandler('install-update')
-    ipcMain.handle('install-update', () => {
-      autoUpdater.quitAndInstall()
     })
 
     const settings = getSettings()
@@ -99,14 +52,25 @@ export class AppUpdater {
 
     this.isChecking = true
     try {
-      const settings = getSettings()
-      autoUpdater.channel = settings.betaUpdate ? 'beta' : 'latest'
-      autoUpdater.allowDowngrade = false
+      sendToRenderer(this.getWindow(), 'updater:checking')
+      if (!COMMIT_HASH_PATTERN.test(BUILD_COMMIT)) {
+        throw new Error('This build does not contain a valid commit hash')
+      }
 
-      return await autoUpdater.checkForUpdates()
+      const latestCommit = await getLatestReleaseCommit()
+      if (isDifferentReleaseCommit(BUILD_COMMIT, latestCommit)) {
+        sendToRenderer(this.getWindow(), 'updater:available', { commitHash: latestCommit.slice(0, 7) })
+      } else {
+        sendToRenderer(this.getWindow(), 'updater:not-available')
+      }
+      return { currentCommit: BUILD_COMMIT.toLowerCase(), latestCommit }
+    } catch (e) {
+      sendToRenderer(this.getWindow(), 'updater:error', {
+        message: e instanceof Error ? e.message : 'Unknown error',
+      })
+      throw e
     } finally {
       this.isChecking = false
-      this.suppressError = false
     }
   }
 }

@@ -19,7 +19,6 @@
 - electron-devtools-installer
 - electron-log
 - electron-store
-- electron-updater
 - epub
 - fs-extra
 - iconv-lite

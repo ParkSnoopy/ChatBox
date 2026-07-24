@@ -7,7 +7,6 @@ import {
   Flex,
   Image,
   Popover,
-  Progress,
   Stack,
   Text,
   Title,
@@ -21,7 +20,6 @@ import {
   IconMail,
   IconMessage2,
   IconPencil,
-  IconRefresh,
   IconX,
 } from '@tabler/icons-react'
 import { createFileRoute } from '@tanstack/react-router'
@@ -39,7 +37,7 @@ import platform from '@/platform'
 import iconPNG from '@/static/icon.png'
 import IMG_WECHAT_QRCODE from '@/static/wechat_qrcode.png'
 import { useLanguage } from '@/stores/settingsStore'
-import { installUpdate, useUpdateStore } from '@/stores/updateStore'
+import { useUpdateStore } from '@/stores/updateStore'
 
 export const Route = createFileRoute('/about')({
   component: RouteComponent,
@@ -96,7 +94,7 @@ function RouteComponent() {
 
 /**
  * Update section in the About page hero.
- * Desktop: check button, progress bar, error/retry, restart & install.
+ * Desktop: compare this build with the latest release commit.
  * Mobile: "New version available" hint linking to app store.
  */
 function UpdateSection() {
@@ -112,9 +110,7 @@ function UpdateSection() {
 function DesktopUpdateSection() {
   const { t } = useTranslation()
   const status = useUpdateStore((s) => s.status)
-  const progress = useUpdateStore((s) => s.progress)
-  const updateVersion = useUpdateStore((s) => s.version)
-  const error = useUpdateStore((s) => s.error)
+  const updateCommit = useUpdateStore((s) => s.commitHash)
 
   const handleCheck = async () => {
     useUpdateStore.setState({ status: 'checking', error: null })
@@ -138,8 +134,6 @@ function DesktopUpdateSection() {
     }, 30_000)
   }
 
-  const handleInstall = installUpdate
-
   switch (status) {
     case 'checking':
       return (
@@ -149,31 +143,17 @@ function DesktopUpdateSection() {
       )
 
     case 'available':
-    case 'downloading':
-      return (
-        <Stack gap={4} flex={1} maw={200}>
-          <Text size="xs" c="chatbox-brand" ta="right">
-            {status === 'downloading'
-              ? `${t('Downloading...')} ${progress}%`
-              : `${t('New version available')}${updateVersion ? ` v${updateVersion}` : ''}`}
-          </Text>
-          {status === 'downloading' && <Progress value={progress} size="xs" color="chatbox-brand" animated />}
-        </Stack>
-      )
-
-    case 'downloaded':
       return (
         <Button
           size="xs"
-          variant="filled"
+          variant="light"
           color="chatbox-brand"
           radius="xl"
           className="flex-shrink-0"
-          leftSection={<ScalableIcon icon={IconRefresh} size={14} />}
-          onClick={handleInstall}
+          onClick={() => void platform.openLink('https://github.com/ParkSnoopy/ChatBox/releases/latest')}
         >
-          {t('Restart & Update')}
-          {updateVersion ? ` (v${updateVersion})` : ''}
+          {t('New version available')}
+          {updateCommit ? ` (${updateCommit})` : ''}
         </Button>
       )
 
@@ -191,7 +171,7 @@ function DesktopUpdateSection() {
           <Anchor
             size="xs"
             c="chatbox-tertiary"
-            onClick={() => platform.openLink('https://github.com/chatboxai/chatbox')}
+            onClick={() => platform.openLink('https://github.com/ParkSnoopy/ChatBox/releases/latest')}
           >
             {t('Download from official site')}
           </Anchor>

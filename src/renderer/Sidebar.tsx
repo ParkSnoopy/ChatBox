@@ -31,7 +31,7 @@ import icon from './static/icon.png'
 import { settingsStore, useLanguage } from './stores/settingsStore'
 import { taskSessionStore } from './stores/taskSessionStore'
 import { useUIStore } from './stores/uiStore'
-import { installUpdate, useUpdateStore } from './stores/updateStore'
+import { useUpdateStore } from './stores/updateStore'
 import { featureFlags } from './utils/feature-flags'
 import { CHATBOX_BUILD_PLATFORM, CHATBOX_BUILD_TARGET } from './variables'
 
@@ -371,7 +371,7 @@ export default function Sidebar() {
 }
 
 /**
- * Desktop: shows update banner when an update is downloaded and ready to install.
+ * Desktop: shows update banner when the latest release points to a different commit.
  * Not shown on mobile (mobile uses dot indicator on About link).
  */
 function SidebarUpdateBanner() {
@@ -383,9 +383,9 @@ function SidebarUpdateBanner() {
 function SidebarUpdateBannerInner() {
   const { t } = useTranslation()
   const updateStatus = useUpdateStore((s) => s.status)
-  const updateVersion = useUpdateStore((s) => s.version)
+  const updateCommit = useUpdateStore((s) => s.commitHash)
 
-  if (updateStatus !== 'downloaded') return null
+  if (updateStatus !== 'available') return null
 
   return (
     <Box px="xs" pb={4}>
@@ -395,11 +395,11 @@ function SidebarUpdateBannerInner() {
         px="sm"
         py={6}
         className="rounded-md cursor-pointer bg-chatbox-background-brand-secondary"
-        onClick={installUpdate}
+        onClick={() => void platform.openLink('https://github.com/ParkSnoopy/ChatBox/releases/latest')}
       >
         <ScalableIcon icon={IconDownload} size={16} className="text-chatbox-brand flex-shrink-0" />
         <Text size="sm" c="chatbox-brand" lineClamp={1} flex={1}>
-          {`${t('Update ready to install')}${updateVersion ? ` (v${updateVersion})` : ''}`}
+          {`${t('New version available')}${updateCommit ? ` (${updateCommit})` : ''}`}
         </Text>
       </Flex>
     </Box>
@@ -408,11 +408,11 @@ function SidebarUpdateBannerInner() {
 
 /**
  * About NavLink with update dot indicator.
- * Shows a dot when electron-updater has downloaded an update.
+ * Shows a dot when the latest release points to a different commit.
  */
 function useShowUpdateDot(versionHook: ReturnType<typeof useVersion>) {
   const updateStatus = useUpdateStore((s) => s.status)
-  return updateStatus === 'downloaded'
+  return updateStatus === 'available'
 }
 
 function AboutNavLink({
