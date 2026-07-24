@@ -9,6 +9,8 @@ All notable changes to the Community Edition fork are documented here.
 - Use the `packageManager` pnpm version, current GitHub Actions, and latest Node.js 22 release in installer CI, removing the duplicate pnpm version failure.
 - Check for desktop releases by comparing the build commit with the `latest` tag instead of fetching removed electron-updater metadata.
 - Quit the desktop application and stop its MCP and sandbox processes when the last window closes instead of keeping a tray process alive.
+- Remove diagnostic-log export and automatic/beta update toggles from settings.
+- Point repository, release, documentation, and provider attribution links to `ParkSnoopy/ChatBox` while retaining the upstream issue tracker.
 
 ### Update
 

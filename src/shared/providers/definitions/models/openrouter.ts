@@ -36,7 +36,7 @@ export default class OpenRouter extends AbstractAISDKModel {
     return createOpenRouter({
       apiKey: this.options.apiKey,
       headers: {
-        'HTTP-Referer': 'https://github.com/chatboxai/chatbox',
+        'HTTP-Referer': 'https://github.com/ParkSnoopy/ChatBox',
         'X-Title': 'Chatbox',
       },
     })

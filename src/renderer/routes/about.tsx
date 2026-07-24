@@ -72,7 +72,7 @@ function RouteComponent() {
             <ListItem
               icon={<IconHome className="w-full h-full" />}
               title={t('Official Site')}
-              link="https://github.com/chatboxai/chatbox"
+              link="https://github.com/ParkSnoopy/ChatBox"
             />
 
             <ListItem
@@ -83,7 +83,7 @@ function RouteComponent() {
             <ListItem
               icon={<IconFileText className="w-full h-full" />}
               title={t('Changelog')}
-              link="https://github.com/chatboxai/chatbox/releases"
+              link="https://github.com/ParkSnoopy/ChatBox/releases"
             />
           </List>
         </Stack>

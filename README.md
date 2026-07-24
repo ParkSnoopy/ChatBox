@@ -15,17 +15,17 @@
 </p>
 
 <p align="center">
-<a href="https://github.com/chatboxai/chatbox/releases" target="_blank">
+<a href="https://github.com/ParkSnoopy/ChatBox/releases" target="_blank">
 <img alt="macOS" src="https://img.shields.io/badge/-macOS-black?style=flat-square&logo=apple&logoColor=white" />
 </a>
-<a href="https://github.com/chatboxai/chatbox/releases" target="_blank">
+<a href="https://github.com/ParkSnoopy/ChatBox/releases" target="_blank">
 <img alt="Windows" src="https://img.shields.io/badge/-Windows-blue?style=flat-square&logo=windows&logoColor=white" />
 </a>
-<a href="https://github.com/chatboxai/chatbox/releases" target="_blank">
+<a href="https://github.com/ParkSnoopy/ChatBox/releases" target="_blank">
 <img alt="Linux" src="https://img.shields.io/badge/-Linux-yellow?style=flat-square&logo=linux&logoColor=white" />
 </a>
-<a href="https://github.com/chatboxai/chatbox/releases" target="_blank">
-<img alt="Downloads" src="https://img.shields.io/github/downloads/chatboxai/chatbox/total.svg?style=flat" />
+<a href="https://github.com/ParkSnoopy/ChatBox/releases" target="_blank">
+<img alt="Downloads" src="https://img.shields.io/github/downloads/ParkSnoopy/ChatBox/total.svg?style=flat" />
 </a>
 <a href="#features">
 <img alt="Privacy" src="https://img.shields.io/badge/-Local%20First-green?style=flat-square&logo=shield&logoColor=white" />
@@ -132,7 +132,7 @@ For more information: [chatboxai.app](https://chatboxai.app/)
 ## Quick Start
 
 ### For End Users
-1. Download the appropriate installer for your platform from the [releases page](https://github.com/chatboxai/chatbox/releases)
+1. Download the appropriate installer for your platform from the [releases page](https://github.com/ParkSnoopy/ChatBox/releases)
 2. Install and launch Chatbox
 3. Configure your AI provider (OpenAI, Claude, etc.) in settings
 4. Start chatting!
@@ -262,7 +262,7 @@ Help make Chatbox accessible to more people by contributing translations:
 ### 🌟 Other Ways to Contribute
 - Star the repository to show your support
 - Share Chatbox with others
-- Answer questions in [GitHub Discussions](https://github.com/chatboxai/chatbox/discussions)
+- Answer questions in [GitHub Discussions](https://github.com/ParkSnoopy/ChatBox/discussions)
 - Provide feedback and suggestions
 
 **Thank you for contributing! 🙏**
@@ -281,7 +281,7 @@ Before you begin, ensure you have the following installed:
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/chatboxai/chatbox.git
+   git clone https://github.com/ParkSnoopy/ChatBox.git
    cd chatbox
    ```
 
@@ -342,7 +342,7 @@ chatbox/
 
 ## Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=chatboxai/chatbox&type=Date)](https://star-history.com/#chatboxai/chatbox&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=ParkSnoopy/ChatBox&type=Date)](https://star-history.com/#ParkSnoopy/ChatBox&Date)
 
 ## Contact
 

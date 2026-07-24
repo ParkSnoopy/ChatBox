@@ -52,7 +52,7 @@ export default class OpenAI extends AbstractAISDKModel {
       headers = this.options.extraHeaders
     } else if (this.options.apiHost.includes('openrouter.ai')) {
       headers = {
-        'HTTP-Referer': 'https://github.com/chatboxai/chatbox',
+        'HTTP-Referer': 'https://github.com/ParkSnoopy/ChatBox',
         'X-Title': 'Chatbox',
       }
     } else if (this.options.apiHost.includes('aihubmix.com')) {
