@@ -2,13 +2,14 @@
 
 All notable changes to the Community Edition fork are documented here.
 
-## Unreleased
+## 2026-07-24
 
 ### Fix
 
-- Made installer CI use the `packageManager` pnpm version, current GitHub actions, and latest Node.js 22 release, removing the duplicate pnpm version failure.
+- Use the `packageManager` pnpm version, current GitHub Actions, and latest Node.js 22 release in installer CI, removing the duplicate pnpm version failure.
+- Preserve unrelated and manually attached assets when updating a dated rolling release.
 
-### Changed
+### Update
 
 - Added a GitHub Actions installer workflow for signed Android ARM APKs, a Windows x64 portable ZIP, and a Linux x86_64 AppImage with standardized `v<version>-<target-triple>.<extension>` release names.
 - Added dated `rolling-YYYYMMDD` GitHub Release publishing that creates missing rolling and `latest` tags, force-moves existing tags, omits generated Linux updater metadata, and links one Full Changelog comparison from the current version tag.
